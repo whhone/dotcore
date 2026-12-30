@@ -52,14 +52,11 @@ complete -cf sudo
 # Bazel
 source_if_exists ~/.bash_completion/bazel-complete.bash
 
-# export EDITOR="emacsclient -t -a emacs -nw"     # $EDITOR opens in terminal
-# export VISUAL="emacsclient -c -a emacs"         # $VISUAL opens in GUI mode
 export EDITOR="emacsclient -t -a 'emacs -Q -nw'"
 
-# Not setting visual because jj pick editor with JJ_EDITOR > VISUAL > EDITOR.
-# export VISUAL="emacs -Q"
+# Leave VISUAL unset so jj falls back to EDITOR (JJ_EDITOR > VISUAL > EDITOR).
 
-alias em="TERM=xterm-direct emacsclient -t"
+alias em="emacsclient -t"
 
 # When calling from terminal, start Emacs without window system.
 alias emacs="emacs -nw"
