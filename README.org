@@ -14,7 +14,7 @@ git clone git@github.com:whhone/dotcore.git ~/.core
 
 ** Emacs
 
-Load =emacs.el= from your own =~/.emacs.d/init.el= with =load-file= and add any local customizations before or after it:
+Requires Emacs 30+. Load =emacs.el= from your own =~/.emacs.d/init.el= with =load-file= and add any local customizations before or after it:
 
 #+begin_src emacs-lisp
 ;; -*- lexical-binding: t; -*-

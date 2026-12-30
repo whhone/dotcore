@@ -7,7 +7,7 @@
 #+EXPORT_FILE_NAME: emacs-config
 #+DESCRIPTION: This is my personal Emacs configuration, shared publicly and updated regularly. I hope it serves as a helpful resource for you.
 
-Reusable Emacs configuration. Source this file from your =~/init.el=:
+Reusable Emacs configuration (requires Emacs 30+). Source this file from your =~/init.el=:
 
 #+begin_src emacs-lisp :tangle no
 ;; -*- lexical-binding: t; -*-
