@@ -206,7 +206,7 @@
              (not (derived-mode-p 'diff-mode))
              (not (eobp))     ; end-of-buffer
              (not (and (eolp) ; end-of-line
-                   (eq (char-after (1- (point))) 32))))
+                   (eq (char-after (1- (point))) ?\s))))
     (whitespace-cleanup))
 
   (if (and my/save-buffer-with-thread
@@ -419,7 +419,7 @@
   (defun my/insert-zero-width-space ()
     "Insert the zero width space."
     (interactive)
-    (insert (format-time-string "​")))
+    (insert "\u200b"))
 
   (transient-define-prefix my/transient-snippet-dispatch ()
     "Snippet and Date Dispatcher"
