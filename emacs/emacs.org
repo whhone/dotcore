@@ -2389,18 +2389,23 @@ first before magit commit.
 ;; Keyring. e.g, this makes plstore (org-gcal) asks password in minibuffer.
 (setopt epg-pinentry-mode 'loopback)
 
-(defun my/gpg-unlock-for-magit (&rest _args)
-  "Unlock the GPG key by attempting to sign something. Ignore all arguments."
-  (when (equal (shell-command-to-string "git config commit.gpgsign") "true\n")
-    (let ((context (epg-make-context epa-protocol))
-          (msg "test"))
-      (epg-sign-string context msg))))
+(defun my/gpg-unlock (&rest _args)
+  "Unlock the GPG key by signing a dummy string.
+When called non-interactively (e.g., as advice for Magit), only unlock
+if `git config commit.gpgsign' is true."
+  (interactive)
+  (when (or (called-interactively-p 'interactive)
+            (equal (shell-command-to-string "git config commit.gpgsign") "true\n"))
+    (let ((context (epg-make-context epa-protocol)))
+      (epg-sign-string context "test"))
+    (when (called-interactively-p 'interactive)
+      (message "GPG key unlocked."))))
 
 ;; magit doesn't actually respect epg-pinentry-mode. It just calls the git binary,
 ;; which attempts to call pinentry-curses itself. This fails because it has no tty.
 ;; Therefore, we first attempt an epg signature to unlock the key from within emacs.
 ;; Then, gpg-agent will let magit sign the commit from the git binary :)
-(advice-add 'magit-run-git-with-editor :before #'my/gpg-unlock-for-magit)
+(advice-add 'magit-run-git-with-editor :before #'my/gpg-unlock)
 #+end_src
 
 ** Encryption Recipient
