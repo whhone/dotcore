@@ -98,6 +98,9 @@
 (defun my/minor-mode-advice (key command)
   (keymap-set my/overrides-mode-map key command))
 
+;; Only mirrors 2-arg `keymap-global-set' calls (not `use-package :bind' or
+;; `keymap-global-unset'). `emulation-mode-map-alists' gives these highest
+;; precedence over minor and major mode maps.
 (advice-add 'keymap-global-set :after #'my/minor-mode-advice)
 
 ;; Disabe some Emacs's default keybindings.
@@ -181,7 +184,8 @@
 (add-hook 'find-file-hook #'my/show-trailing-whitespace)
 
 (defvar my/save-buffer-with-thread nil
-  "If non-nil, execute save-buffer with thread so it does not block the UI")
+  "If non-nil, execute save-buffer with thread so it does not block the UI.
+Disabled by default (nil).")
 
 (defvar my/save-buffer-with-whitespace-cleanup t)
 
@@ -199,9 +203,10 @@
               (buffer-file-name (buffer-base-buffer))) ; indirect buffer
     (user-error "Use 'M-x write-file' to save this buffer."))
 
-  ;; Disable (whitespace-cleanup) when
+  ;; Disable (whitespace-cleanup) when:
   ;; - in diff-mode
-  ;; - end-of-line and last char is a space (seems still editing)
+  ;; - at end-of-buffer (avoid stripping trailing newlines while still typing)
+  ;; - at end-of-line right after a space (still editing the line)
   (when (and my/save-buffer-with-whitespace-cleanup
              (not (derived-mode-p 'diff-mode))
              (not (eobp))     ; end-of-buffer
@@ -607,7 +612,7 @@ always copy the absolute path."
            (display-graphic-p))
       (add-hook 'ns-system-appearance-change-functions #'my/apply-theme)
 
-      ;; if 8pm ~ 6am, use 'dark them.
+      ;; Use 'dark theme between 7pm and 7am.
       (my/apply-theme
        (let ((hour (string-to-number (format-time-string "%H" (current-time)))))
          (if (or (>= hour 19) (< hour 7)) 'dark 'light)))))
@@ -767,12 +772,9 @@ Avoids `wrong-type-argument listp' in modes like `nov-mode' that set
 ;; e.g., when going to the heading from org-agenda.
 (setopt split-height-threshold nil)
 
-;; Update the `split-width-threshold' so that it splits at most two windows in a frame horizontally.
-;;
-;; It has to be a value
-;; - <= (`frame-width' * 1.00) so 1 window will split
-;; - <= (`frame-width' * 0.67) so 1 window will split with side window
-;; - <  (`frame-width' * 0.50) so 1 window will split with side window (after balanced)
+;; Update `split-width-threshold' to 0.55 of the main window width so a single
+;; main window splits horizontally into at most two windows (both with and
+;; without side windows open).
 (defun my/update-split-width-threshold ()
   (setopt split-width-threshold (round (* (window-total-width (window-main-window)) 0.55))))
 
@@ -789,11 +791,13 @@ Avoids `wrong-type-argument listp' in modes like `nov-mode' that set
       (side . ,direction)
       (slot . ,config-slot)
       (window-width . 0.3333)
+      ;; Slot 0 fills the side height and is reachable with `other-window'.
+      ;; Higher slots get 0.2 height and are skipped by `other-window'.
       (window-height . ,(if (not (eq slot 0)) 0.2))
       (dedicated . t)
       (window-parameters
        .
-       (;; `other-window'. can switch to side window.
+       (;; `other-window'. can switch to side window in slot 0.
         (no-other-window . ,(not (eq slot 0)))
         ;; `delete-other-windows' cannot delete side window.
         (no-delete-other-windows . t))))))
@@ -844,11 +848,6 @@ Avoids `wrong-type-argument listp' in modes like `nov-mode' that set
         ;; do not display this window
         ("*Async Shell Command*"
          (display-buffer-no-window))))
-
-;; Update the `split-width-threshold' whenever the window
-;; configuration is changed.
-;; (add-hook 'window-configuration-change-hook
-;;          #'my/update-display-buffer-alist)
 
 (keymap-global-set "M-`" #'window-toggle-side-windows)
 ;; for mac os
@@ -1039,13 +1038,14 @@ targets."
       ;; Check the Emacs Frame TTY Directly in Elisp.
       (terminal-name (frame-terminal))))
 
-  ;; Fix local tmux (https://github.com/spudlyo/clipetty/issues/25).
+  ;; Fix local tmux (https://github.com/spudlyo/clipetty/issues/25):
+  ;; bypass DCS wrapping so raw OSC 52 passes straight through.
   (define-advice clipetty--dcs-wrap
       (:around (orig-func string tmux term ssh-tty) fix)
     string)
 
   (defun my/with-clipetty-advice (orig-fun &rest args)
-    "Execute ORIG-FUN with clipetty mode enabled, if region is active."
+    "Execute ORIG-FUN with `clipetty-mode' temporarily enabled."
     (if (or (and (boundp 'clipetty-mode)
                  clipetty-mode)
             ;; excludes minibuffer because I usually don't want to copy on:
@@ -1198,7 +1198,7 @@ Return nil if tmux is unable to locate the environment variable."
    ?f  ; sorting-type (functional)
    (lambda ()
      (let ((done-score (if (org-entry-is-done-p) "1" "0"))
-           ;; Safely get priority string ("A", "B", etc.) or use "Z" as a fallback for no priority
+           ;; Get priority string ("A", "B", etc.), or nil if unset.
            (priority (org-entry-get nil "PRIORITY")))
        (concat done-score "-" priority)))
    #'string<)
@@ -1219,6 +1219,8 @@ Return nil if tmux is unable to locate the environment variable."
 ;; Refile to the beginning of a file or entry.
 (setopt org-reverse-note-order t)
 
+;; Note: `my/org-reveal-keep-other' also advises `org-refile' :after below;
+;; execution order depends on advice registration order.
 (define-advice org-refile
     (:after (&rest args) my/bookmark-jump-org-refile-last-stored)
   (bookmark-jump "org-refile-last-stored"))
@@ -1403,7 +1405,7 @@ Return nil if tmux is unable to locate the environment variable."
 ;; https://orgmode.org/worg/org-contrib/org-drill.html
 (use-package org-drill
   :config
-  ;; save buffers after drill sessions without prompt.
+  ;; Do not save buffers automatically after drill sessions.
   (setopt org-drill-save-buffers-after-drill-sessions-p nil)
   ;; reduce from the default 30 to make it to become a habit.
   (setopt org-drill-maximum-items-per-session 10)
@@ -1710,8 +1712,8 @@ Return nil if tmux is unable to locate the environment variable."
         ("M-RET" . eglot-code-actions)
         ("M-l h" . eglot-inlay-hints-mode))
   :config
-  ;; The default "💡" has 2 char width and exceed the terminal's margin when
-  ;; using with diff-hl. Change it a thinner "@".
+  ;; The default "💡" has 2 char width and exceeds the terminal's margin when
+  ;; used with diff-hl. Change it to a thinner "✓".
   (setopt eglot-code-action-indicator "✓")
 
   ;; (set-face-attribute 'eglot-code-action-indicator-face nil
@@ -1839,8 +1841,6 @@ Return nil if tmux is unable to locate the environment variable."
     (define-auto-insert "competitive/.*\.cpp"
       (expand-file-name "auto-insert/competitive.cpp" my/core-emacs-dir)))
 
-  ;; Uncomment to enable auto-insert-mode globally. Otherwise, use "M-x
-  ;; auto-insert" on demand.
   (auto-insert-mode))
 
 ;; Uncomment to enable eglot for c++ mode.
@@ -2136,8 +2136,8 @@ Return nil if tmux is unable to locate the environment variable."
   (setopt proced-auto-update-flag 'visible))
 
 (use-package exec-path-from-shell
-  :config
   :demand t
+  :config
   (exec-path-from-shell-initialize))
 
 (use-package shr
@@ -2175,6 +2175,7 @@ Return nil if tmux is unable to locate the environment variable."
   ;; open the speedbar in a window.
   (setopt speedbar-prefer-window t))
 
+;; Note: these variables are unguarded here (harmless on older Emacs versions).
 ;; Automatically prompt to download and compile missing grammars
 (setopt treesit-auto-install-grammar 'ask)
 
