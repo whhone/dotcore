@@ -2014,7 +2014,18 @@ if `git config commit.gpgsign' is true."
 
   ;; MacOS uses Command+Control+f to toggle fullscreen. Also make it
   ;; work with Emacs.
-  (keymap-global-set "C-M-f" #'toggle-frame-fullscreen))
+  (keymap-global-set "C-M-f" #'toggle-frame-fullscreen)
+
+  ;; Avoid "ls does not support --dired" with BSD ls on macOS.
+  ;; Prefer GNU gls (e.g. Homebrew coreutils) when installed; otherwise
+  ;; only enable --dired if `insert-directory-program' supports it.
+  (with-eval-after-load 'dired
+    (if-let* ((gls (executable-find "gls")))
+        (setopt insert-directory-program gls
+                dired-use-ls-dired t)
+      (setopt dired-use-ls-dired
+              (zerop (call-process insert-directory-program
+                                   nil nil nil "--dired" "/dev/null"))))))
 
 ;; nix-darwin's GUI Emacs
 (when (and (eq system-type 'darwin)

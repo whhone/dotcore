@@ -3153,7 +3153,18 @@ Set ~tramp-verbose~ to ~2~ or lower to avoid showing the "connection to remote h
 
   ;; MacOS uses Command+Control+f to toggle fullscreen. Also make it
   ;; work with Emacs.
-  (keymap-global-set "C-M-f" #'toggle-frame-fullscreen))
+  (keymap-global-set "C-M-f" #'toggle-frame-fullscreen)
+
+  ;; Avoid "ls does not support --dired" with BSD ls on macOS.
+  ;; Prefer GNU gls (e.g. Homebrew coreutils) when installed; otherwise
+  ;; only enable --dired if `insert-directory-program' supports it.
+  (with-eval-after-load 'dired
+    (if-let* ((gls (executable-find "gls")))
+        (setopt insert-directory-program gls
+                dired-use-ls-dired t)
+      (setopt dired-use-ls-dired
+              (zerop (call-process insert-directory-program
+                                   nil nil nil "--dired" "/dev/null"))))))
 
 ;; nix-darwin's GUI Emacs
 (when (and (eq system-type 'darwin)
@@ -3410,7 +3421,7 @@ https://www.emacswiki.org/emacs/EmacsThirtyOneHighlights
 ;; (vc-auto-revert-mode 1)
 #+end_src
 
-* Experimental
+* Experimental                                                     :noexport:
 
 From https://emacsredux.com/blog/2026/04/07/stealing-from-the-best-emacs-configs/
 
