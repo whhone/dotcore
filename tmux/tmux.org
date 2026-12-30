@@ -125,6 +125,13 @@ Alternative:
 #+begin_src conf
 # Enable richer color (https://github.com/tmux/tmux/wiki/FAQ#how-do-i-use-rgb-colour)
 # set -as terminal-overrides ",xterm-256color:RGB"
+
+# Advertise 24-bit color to programs inside tmux when tmux-direct terminfo exists.
+# - Emacs checks terminfo colors (0x1000000), not COLORTERM=truecolor.
+# - Prefer tmux-direct over xterm-direct so Emacs still loads term/tmux.el.
+# - Guard with infocmp because older ncurses (e.g. stock macOS) lacks tmux-direct
+#   and should stay on tmux-256color instead of warning.
+if-shell 'infocmp tmux-direct >/dev/null 2>&1' 'set -g default-terminal "tmux-direct"'
 #+end_src
 
 ** OSC 52
