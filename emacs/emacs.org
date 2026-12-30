@@ -1556,15 +1556,6 @@ targets."
 
 This section make Emacs usable in a terminal. See [[https://whhone.com/posts/emacs-in-a-terminal/][this blog post]] for even more details.
 
-** Ensure True Color with =early-init.el=
-
-Add the following to your =~/.emacs.d/early-init.el= so terminal Emacs enables 24-bit color:
-
-#+begin_src emacs-lisp :tangle no
-;; -*- lexical-binding: t; -*-
-(setenv "COLORTERM" "truecolor")
-#+end_src
-
 ** Copy to Native Clipboard with OSC 52
 :PROPERTIES:
 :ID:       e28431e1-55a6-479a-9189-527de95464fd
