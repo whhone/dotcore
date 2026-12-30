@@ -1830,11 +1830,12 @@ Return nil if tmux is unable to locate the environment variable."
           'executable-make-buffer-file-executable-if-script-p)
 
 (use-package autoinsert
+  :demand t
   :config
-  ;; TODO: move template.cpp into this .core repo.
-  (setopt auto-insert-directory (expand-file-name "auto-insert/" user-emacs-directory))
-
-  (define-auto-insert "competitive/.*\.cpp" "template.cpp")
+  (when my/core-emacs-dir
+    ;; requires under the "competitive" directory.
+    (define-auto-insert "competitive/.*\.cpp"
+      (expand-file-name "auto-insert/competitive.cpp" my/core-emacs-dir)))
 
   ;; Uncomment to enable auto-insert-mode globally. Otherwise, use "M-x
   ;; auto-insert" on demand.
