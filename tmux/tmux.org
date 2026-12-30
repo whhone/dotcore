@@ -30,13 +30,9 @@ set -g @plugin 'tmux-plugins/tmux-continuum'  # Periodic background save (defaul
 # What process to restart. [2026-10-26 Mon] just try keeping the layout.
 # set -g @resurrect-processes
 
-# Last saved environment is automatically restored when tmux is started.
+# Auto-restore the last saved environment on tmux server start.
 set -g @continuum-restore 'on'
 #+end_src
-
-* Default Key Bindings
-
-- C-o :: rotate the panes
 
 * Appearance
 
@@ -60,7 +56,7 @@ set -g status-left-length 20
 set -g status-left '#{?client_prefix,#[bg=colour04] 🙂 #[bg=default], 😌 }[#{session_name}] | '
 #+end_src
 
-** Status Bar Content (right) with plugin
+** Status Bar Content (right)
 
 #+begin_src conf
 # Install "iostat" ("sysstat") for more accurate CPU percentage value.
@@ -118,15 +114,15 @@ set -g set-titles off
 
 ** Enable Richer Colors
 
-Alternative:
-- starts with =-T RGB=. For example, =tmux -T RGB new -A -D -s main=.
-- use a term that supports 24 bit color, e.g., =xterm-direct=
-
 #+begin_src conf
-# Enable richer color (https://github.com/tmux/tmux/wiki/FAQ#how-do-i-use-rgb-colour)
+# Outer TERM (client terminal outside tmux) vs. inner TERM (inside tmux panes):
+# - `terminal-overrides` matches the outer TERM (e.g. xterm-256color, mosh-server).
+# - `default-terminal` sets the inner TERM seen by programs inside tmux.
+#
+# Older fallback (overrides outer TERM when tmux-direct is unavailable):
 # set -as terminal-overrides ",xterm-256color:RGB"
 
-# Advertise 24-bit color to programs inside tmux when tmux-direct terminfo exists.
+# Advertise 24-bit color to programs inside tmux (inner TERM) when tmux-direct exists.
 # - Emacs checks terminfo colors (0x1000000), not COLORTERM=truecolor.
 # - Prefer tmux-direct over xterm-direct so Emacs still loads term/tmux.el.
 # - Guard with infocmp because older ncurses (e.g. stock macOS) lacks tmux-direct
@@ -140,8 +136,9 @@ if-shell 'infocmp tmux-direct >/dev/null 2>&1' 'set -g default-terminal "tmux-di
 # Set clipboard on (OSC52)
 set -g set-clipboard on
 
-# Force explicit 'c' target in OSC 52 so mosh 1.4.0 accepts it (mosh drops
-# sequences with an empty target like \e]52;;...\a).
+# Override the `Ms` (set clipboard) capability with an explicit 'c' target so
+# mosh 1.4.0 accepts OSC 52 (it drops sequences with an empty target like \e]52;;...\a).
+# `%p2%s` expands to the base64-encoded clipboard payload.
 #
 # Note that xterm* matches the outer client's TERM (e.g. mosh-server's
 # xterm-256color), not the inner pane's default-terminal (tmux-direct).
@@ -169,7 +166,7 @@ set -g history-limit 100000
 ** Window Notification
 
 #+begin_src conf
-# Set window notifications
+# Disable window activity notifications
 set -g monitor-activity off
 set -g visual-activity off
 #+end_src
@@ -199,12 +196,13 @@ set -g extended-keys-format csi-u
 
 #+begin_src conf
 # Reserve the default C-b for Emacs.
-set-option -g prefix M-\\
-set-option -g prefix2 F10 # for termux
+set -g prefix M-\\
+set -g prefix2 F10 # for termux
 #+end_src
 
 ** Useful default
 
+- C-o :: rotate the panes
 - C-<left>, C-<right>, M-<left>, M-<right> :: resize pane
 - . :: move the current window to another index
 - ! :: move the current pane to a new window
@@ -221,7 +219,7 @@ bind r source-file ~/.config/tmux/tmux.conf
 
 #+begin_src conf
 # Prefer the shell-reported logical path (OSC 7 -> pane_path, preserving symlinks)
-# when it matches the local host; fall back to pane_current_path.
+# when its host matches #{host}: strip "file://<host>" if equal, else use pane_current_path.
 set -g @pane_cwd '#{?#{==:#{s|^file://([^/]*)/.*|\1|:pane_path},#{host}},#{s|^file://[^/]*||:pane_path},#{pane_current_path}}'
 
 # Use '|' and '-' for splitting window
@@ -232,9 +230,7 @@ bind '-' split-window -v -c "#{E:@pane_cwd}"
 
 bind '<' select-layout main-vertical
 bind '^' select-layout main-horizontal
-# Set the width or height of the main (left or top) pane in the
-# main-horizontal, main-horizontal-mirrored, main-vertical, or
-# main-vertical-mirrored layouts.
+# Size of the main pane in main-vertical / main-horizontal (including mirrored) layouts.
 set -g main-pane-width 67%
 set -g main-pane-height 67%
 #+end_src
@@ -242,7 +238,7 @@ set -g main-pane-height 67%
 ** Switching Pane
 
 #+begin_src conf
-# Select the next pane.
+# Prefix-less: select next (M-O) or previous (M-I) pane in the current window.
 # See https://github.com/tmux/tmux/blob/3d8ead8a979fad44941b44d3a0c5e22ea3fad2d9/key-bindings.c#L393
 bind -n M-O select-pane -t:.+
 bind -n M-I select-pane -t:.-
@@ -251,7 +247,8 @@ bind -n M-I select-pane -t:.-
 ** Switching Windows
 
 #+begin_src conf
-# new window with the same path
+# Select window N if it exists, otherwise create it at @pane_cwd ('' is a no-op when select-window succeeds).
+# Key 0 targets window :10 to match base-index 1.
 bind 1 if-shell 'tmux select-window -t :1 2>/dev/null' '' 'new-window -t :1 -c "#{E:@pane_cwd}"'
 bind 2 if-shell 'tmux select-window -t :2 2>/dev/null' '' 'new-window -t :2 -c "#{E:@pane_cwd}"'
 bind 3 if-shell 'tmux select-window -t :3 2>/dev/null' '' 'new-window -t :3 -c "#{E:@pane_cwd}"'
@@ -283,7 +280,7 @@ bind Tab last-window
 * Experimental
 
 #+begin_src conf
-# This makes kitty image protocol work. [2025-08-29 Fri] verified kitty works only if this is on.
+# Required for the kitty image protocol ([2025-08-29 Fri]).
 set -g allow-passthrough on
 #+end_src
 
