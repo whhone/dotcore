@@ -1317,7 +1317,8 @@ Return nil if tmux is unable to locate the environment variable."
   ;; (setopt org-confirm-babel-evaluate #'my/org-confirm-babel-evaluate)
   (setopt org-confirm-babel-evaluate nil))
 
-(setopt org-babel-default-header-args:emacs-lisp '((:lexical . "yes")))
+(with-eval-after-load "ob"
+  (add-to-list 'org-babel-default-header-args:emacs-lisp '(:lexical . "yes") t))
 
 (setopt org-blank-before-new-entry '((heading . t) (plain-list-item . nil)))
 

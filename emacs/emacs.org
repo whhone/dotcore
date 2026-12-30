@@ -2012,7 +2012,8 @@ To enable lexical binding in ~org-babel~, set the ~:lexical~ to ~t~ in the heade
 - add ~'(:lexical . "yes")~ to the default header args for all src blocks, like what I do below.
 
 #+begin_src emacs-lisp
-(setopt org-babel-default-header-args:emacs-lisp '((:lexical . "yes")))
+(with-eval-after-load "ob"
+  (add-to-list 'org-babel-default-header-args:emacs-lisp '(:lexical . "yes") t))
 #+end_src
 
 To verify whether lexical binding is enabled or not for org babel, evaluate this org src block.
