@@ -104,13 +104,13 @@ set -g base-index 1
 ** Do not set window title automatically
 
 #+begin_src conf
-# Whether to set window title automatically using "automatic-rename-format".
-set -g allow-rename on
+# Prevent programs running inside a pane from renaming the window via escape sequences (OSC 0/2, \ek...\e\\).
+set -g allow-rename off
 
 # Prevent tmux from automatically renaming the window based on the command currently running.
 set -g automatic-rename off
 
-# Attempt to set the client terminal title. (Default: off)
+# Attempt to set the outer terminal title. (Default: off)
 set -g set-titles off
 #+end_src
 
