@@ -1,5 +1,10 @@
 ;; -*- lexical-binding: t; no-byte-compile: t; -*-
 
+(defconst my/core-emacs-dir
+  (when-let* ((file (or load-file-name buffer-file-name)))
+    (file-name-directory file))
+  "Directory containing dotcore's `emacs.el'.")
+
 (when init-file-debug
   ;; Helper to get time since initialization started
   (defun my/time-from-init ()
@@ -2015,6 +2020,9 @@ Return nil if tmux is unable to locate the environment variable."
 (use-package rime
   :init (setopt default-input-method "rime")
   :config
+  (when my/core-emacs-dir
+    (setopt rime-user-data-dir (expand-file-name "rime/" my/core-emacs-dir)))
+
   ;; For GNU Guix Home
   (when (file-exists-p "~/.guix-home/profile")
     (setopt rime-emacs-module-header-root "~/.guix-home/profile/include")

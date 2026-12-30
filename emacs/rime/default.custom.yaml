@@ -1,0 +1,11 @@
+patch:
+  schema_list:
+    - schema: cangjie5
+
+  menu:
+    page_size: 9
+
+  # Remove the default "Control+grave" to avoid conflict with VSCode
+  switcher:
+    hotkeys:
+      - F4
