@@ -803,7 +803,8 @@ always copy the absolute path."
             (setq path-to-copy (file-relative-name file-name project-root))))))
 
     (kill-new path-to-copy)
-    (clipetty--emit (clipetty--osc path-to-copy t))
+    (unless (display-graphic-p)
+      (clipetty--emit (clipetty--osc path-to-copy t)))
     (minibuffer-message "%s" path-to-copy)))
 
 (keymap-global-set "C-c n" #'my/show-and-copy-path)
@@ -1568,7 +1569,7 @@ I don't use =clipetty-mode= nor =global-clipetty-mode= because they send way too
 #+begin_src emacs-lisp
 (use-package clipetty
   :hook ((pass-mode-hook magit-status-mode-hook) . clipetty-mode)
-  :autoload (clipetty--emit)
+  :autoload (clipetty--emit clipetty--osc)
   :init
   ;; Ensure the shell command is executed without Tramp, which gives
   ;; wrong SSH_TTY. https://github.com/spudlyo/clipetty/issues/35
