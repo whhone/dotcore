@@ -75,7 +75,7 @@
           ("melpa"    . 0))))
 
 ;; Note: the value ("built-in") could actually be any string that does
-;; not mach an package archive in `package-archives'.
+;; not match a package archive in `package-archives'.
 (setopt package-pinned-packages '((org . "built-in")))
 
 (setopt native-comp-async-report-warnings-errors nil)
@@ -256,9 +256,7 @@ Disabled by default (nil).")
   ;; Do not generate any messages.
   (setopt auto-revert-verbose nil)
 
-  ;; dired-auto-revert-buffer is a user option in Emacs that controls whether
-  ;; Dired buffers automatically refresh (revert-buffer) when you revisit them
-  ;; or when files are modified, deleted, or created on disk.
+  ;; Auto-refresh Dired buffers when revisiting or on disk changes.
   (setopt dired-auto-revert-buffer t)
   ;; To make auto-revert mode work with dir.
   (setopt global-auto-revert-non-file-buffers t)
@@ -553,7 +551,7 @@ always copy the absolute path."
        `(org-hide
          ((,c :foreground ,bg-main)))
 
-       ;; [2026-03-01 Thu] make the hidding hash the same colur with modus theme.
+       ;; [2026-03-01 Thu] make the hidden hash the same color with modus theme.
        `(markdown-indent-mode-hide-hash
          ((,c :foreground ,bg-main)))
 
@@ -1074,7 +1072,7 @@ targets."
   (advice-add 'eww-copy-page-url :around #'my/with-clipetty-advice)
 
   (define-advice browse-url
-      (:around (orig-fun &rest args) copy-url-if-termainl)
+      (:around (orig-fun &rest args) copy-url-if-terminal)
     (if (display-graphic-p)
         (apply orig-fun args)
       (let ((url (nth 0 args)))
@@ -1246,7 +1244,7 @@ Return nil if tmux is unable to locate the environment variable."
   "Show entry and children of the current org heading."
   (interactive)
   (when (derived-mode-p 'org-mode)
-    ;; Note: 'org-cycle-*' and 'org-fold-*' below are not not
+    ;; Note: 'org-cycle-*' and 'org-fold-*' below are not
     ;; available in Emacs 28 or below.
     (when (fboundp 'org-cycle-overview)
       (when hide-other-headings (org-cycle-overview))
@@ -2078,8 +2076,8 @@ Return nil if tmux is unable to locate the environment variable."
     (setopt rime-librime-root "/usr/local"))
 
   ;; 'posframe provides the best UI (candidates right below the
-  ;; cursow) but could be slow in large org file. 'sidewindow is fast
-  ;; in all kinds of buffers but the the candidates are too far from
+  ;; cursor) but could be slow in large org file. 'sidewindow is fast
+  ;; in all kinds of buffers but the candidates are too far from
   ;; the cursor.
   (setopt rime-show-candidate 'posframe
           rime-posframe-style 'vertical)

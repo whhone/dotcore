@@ -167,7 +167,7 @@ I am not using the =:pin= keyword from =use-package= because it forces the packa
 
 #+begin_src emacs-lisp
 ;; Note: the value ("built-in") could actually be any string that does
-;; not mach an package archive in `package-archives'.
+;; not match a package archive in `package-archives'.
 (setopt package-pinned-packages '((org . "built-in")))
 #+end_src
 
@@ -305,12 +305,7 @@ I type all paren by myself. I don't use  =electric-pair-mode= which is too smart
 
 ** editorconfig-mode
 
-=editorconfig-mode= is a global minor mode that enforces project-specific coding
-styles in Emacs by parsing =.editorconfig= files in your repository or directory
-tree.
-
-Starting in Emacs 30, it is bundled as a built-in core package (historically
-available via NonGNU ELPA / MELPA).
+Enforce project coding styles from =.editorconfig= files (built-in since Emacs 30).
 
 #+begin_src emacs-lisp
 (use-package editorconfig
@@ -320,10 +315,7 @@ available via NonGNU ELPA / MELPA).
 
 ** imenu
 
-=imenu-auto-rescan= is a boolean user option in Emacs that controls whether the
-buffer's imenu index (functions, variables, headings, definitions) is
-automatically refreshed whenever the buffer changes, or cached until manually
-rebuilt.
+Automatically refresh the buffer's imenu index when the buffer changes.
 
 #+begin_src emacs-lisp
 (use-package imenu
@@ -333,8 +325,7 @@ rebuilt.
 
 ** view-read-only
 
-=view-read-only= is a user option in Emacs that controls whether buffers visited
-in read-only mode automatically enable view-mode.
+Enable =view-mode= automatically in read-only buffers.
 
 #+begin_src emacs-lisp
 (use-package view
@@ -344,9 +335,7 @@ in read-only mode automatically enable view-mode.
 
 ** scroll-error-top-bottom
 
-=scroll-error-top-bottom= is a boolean user option in Emacs that changes the
-behavior of scroll-up-command (C-v / PageDown) and scroll-down-command (M-v /
-PageUp) when reaching buffer boundaries.
+Move point to buffer start/end on =C-v=/=M-v= before signaling a scroll error.
 
 #+begin_src emacs-lisp
 (setopt scroll-error-top-bottom t)
@@ -372,7 +361,7 @@ Give each line of text just one screen line in =prog-mode=.
 
 ** Show Trailing Whitespace
 
-Shows trailing whiteapces only for file visiting buffers.
+Shows trailing whitespaces only for file visiting buffers.
 
 #+begin_src emacs-lisp
 (defun my/show-trailing-whitespace()
@@ -478,9 +467,7 @@ Disabled by default (nil).")
   ;; Do not generate any messages.
   (setopt auto-revert-verbose nil)
 
-  ;; dired-auto-revert-buffer is a user option in Emacs that controls whether
-  ;; Dired buffers automatically refresh (revert-buffer) when you revisit them
-  ;; or when files are modified, deleted, or created on disk.
+  ;; Auto-refresh Dired buffers when revisiting or on disk changes.
   (setopt dired-auto-revert-buffer t)
   ;; To make auto-revert mode work with dir.
   (setopt global-auto-revert-non-file-buffers t)
@@ -552,7 +539,7 @@ I don't use backup files often as I use git to manage most of my org files. Howe
 
 ** Smooth Scrolling
 
-The default Emacs scrolling behavior is really weird and different from other modern editors. However, the result is still not ideal. We might need to wait for the pixel-based scrolling coming with Emacs 29.
+The default Emacs scrolling behavior is really weird and different from other modern editors. However, the result is still not ideal.
 
 #+begin_src emacs-lisp
 ;; Scroll just enough text to bring point into view and never centers point.
@@ -937,7 +924,7 @@ Note that there is a command ~M-x modus-themes-toggle~ to toggle the dark and li
        `(org-hide
          ((,c :foreground ,bg-main)))
 
-       ;; [2026-03-01 Thu] make the hidding hash the same colur with modus theme.
+       ;; [2026-03-01 Thu] make the hidden hash the same color with modus theme.
        `(markdown-indent-mode-hide-hash
          ((,c :foreground ,bg-main)))
 
@@ -1232,7 +1219,7 @@ I have tried few ways for rebalancing windows:
 4. =(balance-windows (selected-frame))=
 
 (3) balances without changing the side windows.
-(4) balances all windows in the current frame including the side windows. However, the main window and the side window are weighted equally. e.g., 3 buffers in the mian windows and 3 buffer in the side windows have different width.
+(4) balances all windows in the current frame including the side windows. However, the main window and the side window are weighted equally. e.g., 3 buffers in the main windows and 3 buffers in the side windows have different width.
 
 ** use =|= and =-= for Splitting Right and Below
 
@@ -1543,7 +1530,7 @@ targets."
 
 ** which-key
 
-[[https://github.com/justbur/emacs-which-key][which-key]] displays the key bindings following your currently entered incomplete command (a prefix). Note that [[https://www.reddit.com/r/emacs/comments/1dj4298/whichkey_now_included_in_emacs_30/][which-key is going into Emacs 30]]!
+[[https://github.com/justbur/emacs-which-key][which-key]] displays the key bindings following your currently entered incomplete command (a prefix). Note that [[https://www.reddit.com/r/emacs/comments/1dj4298/whichkey_now_included_in_emacs_30/][which-key is built into Emacs 30+]]!
 
 #+begin_src emacs-lisp
 (use-package which-key
@@ -1614,7 +1601,7 @@ I avoid =global-clipetty-mode= because it sends too many kills to the system cli
   (advice-add 'eww-copy-page-url :around #'my/with-clipetty-advice)
 
   (define-advice browse-url
-      (:around (orig-fun &rest args) copy-url-if-termainl)
+      (:around (orig-fun &rest args) copy-url-if-terminal)
     (if (display-graphic-p)
         (apply orig-fun args)
       (let ((url (nth 0 args)))
@@ -1922,7 +1909,7 @@ I always toggle narrowing to subtree in big org files. I bind =org-toggle-narrow
   "Show entry and children of the current org heading."
   (interactive)
   (when (derived-mode-p 'org-mode)
-    ;; Note: 'org-cycle-*' and 'org-fold-*' below are not not
+    ;; Note: 'org-cycle-*' and 'org-fold-*' below are not
     ;; available in Emacs 28 or below.
     (when (fboundp 'org-cycle-overview)
       (when hide-other-headings (org-cycle-overview))
@@ -2548,7 +2535,7 @@ Use cases:
 1. Compare a file vs a revision, side by side (=vc-ediff= or =ediff-revision=) (alternative: =magit-status=)
 2. Compare and merge =gptel-rewrite=, side by side.
 3. =ediff-backup=
-4. =ediff-current-file= :: a safer version of =revert-biffer=
+4. =ediff-current-file= :: a safer version of =revert-buffer=
 
 #+begin_src emacs-lisp
 (use-package ediff
@@ -3238,8 +3225,8 @@ Use ~C-\ (toggle-input-method)~ to toggle the input method. Run ~M-x rime-open-c
     (setopt rime-librime-root "/usr/local"))
 
   ;; 'posframe provides the best UI (candidates right below the
-  ;; cursow) but could be slow in large org file. 'sidewindow is fast
-  ;; in all kinds of buffers but the the candidates are too far from
+  ;; cursor) but could be slow in large org file. 'sidewindow is fast
+  ;; in all kinds of buffers but the candidates are too far from
   ;; the cursor.
   (setopt rime-show-candidate 'posframe
           rime-posframe-style 'vertical)
