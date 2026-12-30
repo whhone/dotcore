@@ -140,6 +140,13 @@ if-shell 'infocmp tmux-direct >/dev/null 2>&1' 'set -g default-terminal "tmux-di
 # Set clipboard on (OSC52)
 set -g set-clipboard on
 
+# Force explicit 'c' target in OSC 52 so mosh 1.4.0 accepts it (mosh drops
+# sequences with an empty target like \e]52;;...\a).
+#
+# Note that xterm* matches the outer client's TERM (e.g. mosh-server's
+# xterm-256color), not the inner pane's default-terminal (tmux-direct).
+set -as terminal-overrides ',xterm*:Ms=\E]52;c;%p2%s\a'
+
 # SSH_TTY is required by Emacs's clipetty.
 # https://github.com/spudlyo/clipetty?tab=readme-ov-file#dealing-with-a-stale-ssh_tty-environment-variable
 #
