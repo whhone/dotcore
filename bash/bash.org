@@ -118,6 +118,18 @@ alias vim="emacs -Q"
 export COLORTERM=truecolor
 #+end_src
 
+* Git
+
+#+begin_src bash
+# git-completion.bash may already be loaded by bash-completion.
+source_if_exists /usr/share/git/completion/git-completion.bash
+source_if_exists /usr/share/git/completion/git-prompt.sh
+
+# Guix
+source_if_exists /run/current-system/profile/etc/profile.d/bash_completion.sh
+source_if_exists /run/current-system/profile/bin/git-prompt
+#+end_src
+
 * PS1
 
 #+begin_src bash
@@ -129,28 +141,16 @@ fi
 DATE='$(date +"%Y-%m-%d %H:%M:%S")'
 
 # Do not export PS1! (Leak to sudo which does not handle GIT_PS1).
-PS1="""
+PS1="
 === ${DATE} ===
-\[\e[01;31m\]\u\[\e[0;m\] @\H \[\e[01;34m\]\w\[\e[0m\]${GIT_PS1}
-> """
+\[\e[01;31m\]\u\[\e[0m\] @\H \[\e[01;34m\]\w\[\e[0m\]${GIT_PS1}
+> "
 #+end_src
 
 * Pager
 
 #+begin_src sh
 export PAGER=cat
-#+end_src
-
-* Git
-
-#+begin_src bash
-# Not necessary with the bash-completion package.
-source_if_exists /usr/share/git/completion/git-completion.bash
-source_if_exists /usr/share/git/completion/git-prompt.sh
-
-# Guix
-source_if_exists /run/current-system/profile/etc/profile.d/bash_completion.sh
-source_if_exists /run/current-system/profile/bin/git-prompt
 #+end_src
 
 * Command Not Found

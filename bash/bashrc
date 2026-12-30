@@ -68,6 +68,14 @@ alias vim="emacs -Q"
 
 export COLORTERM=truecolor
 
+# git-completion.bash may already be loaded by bash-completion.
+source_if_exists /usr/share/git/completion/git-completion.bash
+source_if_exists /usr/share/git/completion/git-prompt.sh
+
+# Guix
+source_if_exists /run/current-system/profile/etc/profile.d/bash_completion.sh
+source_if_exists /run/current-system/profile/bin/git-prompt
+
 if type __git_ps1 >/dev/null 2>&1; then
     GIT_PS1='$(__git_ps1)'
 else
@@ -76,20 +84,12 @@ fi
 DATE='$(date +"%Y-%m-%d %H:%M:%S")'
 
 # Do not export PS1! (Leak to sudo which does not handle GIT_PS1).
-PS1="""
+PS1="
 === ${DATE} ===
-\[\e[01;31m\]\u\[\e[0;m\] @\H \[\e[01;34m\]\w\[\e[0m\]${GIT_PS1}
-> """
+\[\e[01;31m\]\u\[\e[0m\] @\H \[\e[01;34m\]\w\[\e[0m\]${GIT_PS1}
+> "
 
 export PAGER=cat
-
-# Not necessary with the bash-completion package.
-source_if_exists /usr/share/git/completion/git-completion.bash
-source_if_exists /usr/share/git/completion/git-prompt.sh
-
-# Guix
-source_if_exists /run/current-system/profile/etc/profile.d/bash_completion.sh
-source_if_exists /run/current-system/profile/bin/git-prompt
 
 # Command not found (https://wiki.archlinux.org/title/Bash#Command_not_found)
 # Need `sudo pkgfile -u` to update the database before using it.
