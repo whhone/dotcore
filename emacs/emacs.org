@@ -3318,6 +3318,7 @@ Emacs 28 adds better word wrap / line break support for CJK.
 
 * exec-path-from shell
 
+  :demand t
 #+begin_src emacs-lisp
 (use-package exec-path-from-shell
   :config

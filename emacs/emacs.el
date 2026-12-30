@@ -2136,6 +2136,7 @@ Return nil if tmux is unable to locate the environment variable."
 
 (use-package exec-path-from-shell
   :config
+  :demand t
   (exec-path-from-shell-initialize))
 
 (use-package shr
