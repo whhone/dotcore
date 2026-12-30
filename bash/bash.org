@@ -172,12 +172,13 @@ To reproduce the escape issue:
 _disable_mouse_mode() {
     # Disable X10, normal, highlight, button-event, and any-event mouse tracking,
     # as well as SGR/URXVT extended coordinate encoding modes.
-    printf '\e[?1000l\e[?1002l\e[?1003l\e[?1006l'
+    printf '\e[?9l\e[?1000l\e[?1001l\e[?1002l\e[?1003l\e[?1006l\e[?1015l'
 }
 # For Bash 5.1+
 # To check the array: `printf '%s\n' "${PROMPT_COMMAND[@]}"`
 PROMPT_COMMAND+=('_disable_mouse_mode')
-PROMPT_COMMAND+=('cd .')
+# Disabled: overwrites OLDPWD on every prompt (breaks cd -).
+# PROMPT_COMMAND+=('cd .')
 #+end_src
 
 * Android
