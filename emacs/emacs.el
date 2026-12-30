@@ -657,12 +657,12 @@ Avoids `wrong-type-argument listp' in modes like `nov-mode' that set
 (setopt inhibit-startup-screen t)
 (setopt initial-scratch-message ";; scratch buffer\n\n")
 
-;; if the current directory has a project, then open dired.
-(setopt initial-buffer-choice
-        (lambda ()
-          (if (project-current)
-              (dired-noselect default-directory)
-            (get-scratch-buffer-create))))
+(add-hook 'emacs-startup-hook
+          (lambda ()
+            (when (and (not (buffer-file-name))
+                       (not (derived-mode-p 'dired-mode))
+                       (project-current))
+              (dired default-directory))))
 
 ;; (setopt initial-scratch-message ";; Run M-x lisp-interaction-mode for Lisp programming.\n\n")
 ;; (setopt initial-major-mode 'fundamental-mode)

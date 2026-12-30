@@ -1063,16 +1063,18 @@ Avoids `wrong-type-argument listp' in modes like `nov-mode' that set
 
 Inhibit the startup screen, shorten the scratch buffer's message, and open Dired in the current =default-directory= initially, if it is a project.
 
+When files or directories are passed on the command line, keep them displayed without splitting with =*scratch*= or project Dired.
+
 #+begin_src emacs-lisp
 (setopt inhibit-startup-screen t)
 (setopt initial-scratch-message ";; scratch buffer\n\n")
 
-;; if the current directory has a project, then open dired.
-(setopt initial-buffer-choice
-        (lambda ()
-          (if (project-current)
-              (dired-noselect default-directory)
-            (get-scratch-buffer-create))))
+(add-hook 'emacs-startup-hook
+          (lambda ()
+            (when (and (not (buffer-file-name))
+                       (not (derived-mode-p 'dired-mode))
+                       (project-current))
+              (dired default-directory))))
 
 ;; (setopt initial-scratch-message ";; Run M-x lisp-interaction-mode for Lisp programming.\n\n")
 ;; (setopt initial-major-mode 'fundamental-mode)
