@@ -8,8 +8,6 @@ Public literate Emacs, bash, and tmux configurations packaged for reuse.
 
 #+begin_src bash
 git clone https://github.com/whhone/dotcore.git ~/.core
-# or via SSH:
-git clone git@github.com:whhone/dotcore.git ~/.core
 #+end_src
 
 ** Emacs
