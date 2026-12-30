@@ -10,7 +10,7 @@ Reusable bash configuration. Source this file from your =~/.bashrc=:
 
 * Exit on non-interactive Shell
 
-ssh vm 'echo hello'
+Example non-interactive shell: =ssh vm 'echo hello'=
 
 #+begin_src bash
 # If not running interactively, don't do anything
@@ -20,7 +20,7 @@ ssh vm 'echo hello'
 * PATH
 
 #+begin_src bash
-export PATH="${HOME}/.local/bin":"${HOME}/.cargo/bin":${PATH}
+export PATH="${HOME}/.local/bin:${HOME}/.cargo/bin:${PATH}"
 #+end_src
 
 * Functions
@@ -39,15 +39,24 @@ source_if_exists() {
 
 https://wiki.archlinux.org/title/Color_output_in_console#man
 
-#+begin_src sh
+#+begin_src bash
 alias grep="grep --color=auto"
 alias ip='ip -color=auto'
+# '$' terminates each -D arg inside LESS; MANPAGER passes them as separate args.
 export LESS='-R --use-color -Dd+r$Du+b$'
 
 export MANPAGER="less -R --use-color -Dd+r -Du+b"
 export MANROFFOPT="-P -c"
 
 alias ls='ls --color=auto'
+#+end_src
+
+* Pager
+
+Default to =cat= so commands do not block in a pager; =MANPAGER= still uses =less=.
+
+#+begin_src bash
+export PAGER=cat
 #+end_src
 
 * Alias
@@ -72,13 +81,14 @@ alias tmux="tmux -u -T RGB"
 # "-D" : detach other clients (ensure $SSH_TTY is always correct)
 alias tm="tmux new -A -D -s ${HOSTNAME}"
 
-# Update the Tmux environment if inside Tmux
-alias te='[[ ! -z "$TMUX" ]] && eval "$(tmux show-environment -s)"'
+# Pull updated env vars from tmux into the current shell.
+alias te='[[ -n "$TMUX" ]] && eval "$(tmux show-environment -s)"'
 
 # Report logical $PWD (preserving symlinks) to tmux via OSC 7 (populates #{pane_path}).
 _osc7_cwd() {
     [[ -n "$TMUX" ]] && printf '\e]7;file://%s%s\e\\' "${HOSTNAME}" "${PWD}"
 }
+# Requires Bash 5.1+ (PROMPT_COMMAND array syntax).
 PROMPT_COMMAND+=('_osc7_cwd')
 #+end_src
 
@@ -88,9 +98,9 @@ Install =bash-completion=, it gives lots of completion by default.
 
 #+begin_src bash
 # By default, tab complete file names.
-# - Change to complete for command
+# - Complete commands.
 complete -c man which
-# - Change to complete for command and function
+# - Complete commands and filenames.
 complete -cf sudo
 
 # Manual completion
@@ -144,12 +154,6 @@ PS1="
 > "
 #+end_src
 
-* Pager
-
-#+begin_src sh
-export PAGER=cat
-#+end_src
-
 * Command Not Found
 
 #+begin_src bash
@@ -171,7 +175,6 @@ _disable_mouse_mode() {
     # as well as SGR/URXVT extended coordinate encoding modes.
     printf '\e[?9l\e[?1000l\e[?1001l\e[?1002l\e[?1003l\e[?1006l\e[?1015l'
 }
-# For Bash 5.1+
 # To check the array: `printf '%s\n' "${PROMPT_COMMAND[@]}"`
 PROMPT_COMMAND+=('_disable_mouse_mode')
 # Disabled: overwrites OLDPWD on every prompt (breaks cd -).
@@ -181,15 +184,15 @@ PROMPT_COMMAND+=('_disable_mouse_mode')
 * Android
 
 On Arch, these packages are needed:
-- android-ndk r28.c-1
-- android-platform 36_r02-1
-- android-sdk 26.1.1-2
-- android-sdk-build-tools r35.0.1-1
-- android-sdk-platform-tools 36.0.0-1
+- android-ndk
+- android-platform
+- android-sdk
+- android-sdk-build-tools
+- android-sdk-platform-tools
 
 Or manually install the Android SDK (preferred):
 
-#+begin_src sh
+#+begin_src bash
 if [ -d "$HOME/.opt/android-sdk" ]; then
     export ANDROID_HOME="$HOME/.opt/android-sdk"
     export PATH=$ANDROID_HOME/platform-tools:$PATH # adb
