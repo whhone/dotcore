@@ -1,0 +1,23 @@
+# AGENTS.md
+
+## Repository Overview
+
+`dotcore` contains reusable, cross-platform literate configurations for Emacs, Bash, and tmux.
+Configurations are authored in `.org` files and tangled to their generated outputs via Org Babel:
+- `emacs/emacs.org` -> `emacs/emacs.el`
+- `bash/bash.org` -> `bash/bashrc`
+- `tmux/tmux.org` -> `tmux/tmux.conf`
+
+## Conventions
+
+### Literate Sources & Tangling
+- Always edit the `.org` source file, never the tangled output directly.
+- After editing outside Emacs, re-tangle with:
+  ```bash
+  emacs --batch -l org --eval '(org-babel-tangle-file "<path/to/file.org>")'
+  ```
+- Validate generated outputs (`bash -n bash/bashrc`, isolated `tmux -L test -f tmux/tmux.conf start-server \; kill-server`).
+
+### Cross-Platform Compatibility (Linux / Guix / macOS)
+- Guard GNU- or modern-ncurses-only features before enabling them unconditionally (for example, `tmux-direct` terminfo is absent on stock macOS; BSD `ls` lacks `--dired`).
+- When adding or keeping a non-obvious workaround or platform guard, include a brief comment explaining why so future cleanups do not remove it blindly.
