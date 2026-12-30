@@ -1,0 +1,72 @@
+#+TITLE: dotcore
+
+Public literate Emacs, bash, and tmux configurations packaged for reuse.
+
+* Usage
+
+1. Clone this repository to =~/.core=:
+
+#+begin_src bash
+git clone https://github.com/whhone/dotcore.git ~/.core
+# or via SSH:
+git clone git@github.com:whhone/dotcore.git ~/.core
+#+end_src
+
+** Emacs
+
+Load =emacs.el= from your own =~/.emacs.d/init.el= with =load-file= and add any local customizations before or after it:
+
+#+begin_src emacs-lisp
+;; -*- lexical-binding: t; -*-
+
+(load-file "~/.core/emacs/emacs.el")
+
+;; Your local customizations here, for example:
+(setopt user-full-name "Your Name"
+        user-mail-address "you@example.com")
+#+end_src
+
+Optional: if you run Emacs in a terminal, add the following to your =~/.emacs.d/early-init.el= for 24-bit color:
+
+#+begin_src emacs-lisp
+;; -*- lexical-binding: t; -*-
+(setenv "COLORTERM" "truecolor")
+#+end_src
+
+** Bash
+
+Source =bashrc= from your =~/.bashrc= and add any local overrides afterward:
+
+#+begin_src bash
+[[ -f ~/.core/bash/bashrc ]] && . ~/.core/bash/bashrc
+
+# Local bash customizations...
+#+end_src
+
+** Tmux
+
+Source =tmux.conf= from your =~/.config/tmux/tmux.conf= and add any local overrides afterward:
+
+#+begin_src conf
+source-file ~/.core/tmux/tmux.conf
+
+# Local tmux customizations...
+#+end_src
+
+Optional TPM plugins (=tmux-sensible=, =tmux-resurrect=, =tmux-continuum=, =tmux-cpu=):
+
+#+begin_src bash
+git clone https://github.com/tmux-plugins/tpm ~/.config/tmux/plugins/tpm
+#+end_src
+
+Then press =prefix + I= inside tmux to install plugins. If you declare additional =@plugin= entries after =source-file=, call =run '~/.config/tmux/plugins/tpm/tpm'= again at the end of your local =tmux.conf=.
+
+* Source & Tangling
+
+=emacs/emacs.org=, =bash/bash.org=, and =tmux/tmux.org= are the literate sources of truth and tangle to =emacs/emacs.el=, =bash/bashrc=, and =tmux/tmux.conf= automatically when saved in Emacs with =org-auto-tangle-mode=, or from the command line via:
+
+#+begin_src bash
+emacs --batch -l org --eval '(org-babel-tangle-file "emacs/emacs.org")'
+emacs --batch -l org --eval '(org-babel-tangle-file "bash/bash.org")'
+emacs --batch -l org --eval '(org-babel-tangle-file "tmux/tmux.org")'
+#+end_src

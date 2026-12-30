@@ -1,0 +1,204 @@
+# -*- eval: (org-auto-tangle-mode); -*-
+#+TITLE: Public Bash Config
+#+PROPERTY: header-args :mkdirp yes :tangle ./bashrc
+
+Reusable bash configuration. Source this file from your =~/.bashrc=:
+
+#+begin_src bash :tangle no
+[[ -f ~/.core/bash/bashrc ]] && . ~/.core/bash/bashrc
+#+end_src
+
+* Exit on non-interactive Shell
+
+ssh vm 'echo hello'
+
+#+begin_src bash
+# If not running interactively, don't do anything
+[[ $- != *i* ]] && return
+#+end_src
+
+* PATH
+
+#+begin_src bash
+export PATH="${HOME}/.local/bin":"${HOME}/.cargo/bin":${PATH}
+#+end_src
+
+* Functions
+
+** source_if_exists
+
+#+begin_src bash
+# Source the file if exists.
+source_if_exists() {
+    local file="$1"
+    [[ -f "$file" ]] && . "$file"
+}
+#+end_src
+
+* Color output
+
+https://wiki.archlinux.org/title/Color_output_in_console#man
+
+#+begin_src sh
+alias grep="grep --color=auto"
+alias ip='ip -color=auto'
+export LESS='-R --use-color -Dd+r$Du+b$'
+
+export MANPAGER="less -R --use-color -Dd+r -Du+b"
+export MANROFFOPT="-P -c"
+
+alias ls='ls --color=auto'
+#+end_src
+
+* Alias
+
+#+begin_src bash
+alias ll='ls -l'
+alias la='ls -A'
+alias tailf='tail -f'
+
+# cp/mv by rsync with progress
+alias rscp='rsync -aP'
+alias rsmv='rsync -aP --remove-source-files'
+#+end_src
+
+* Tmux
+
+#+begin_src bash
+# Always enable the unicode and truecolor features
+alias tmux="tmux -u -T RGB"
+
+# "-A" : reattach if session-name already exists
+# "-D" : detach other clients (ensure $SSH_TTY is always correct)
+alias tm="tmux new -A -D -s ${HOSTNAME}"
+
+# Update the Tmux environment if inside Tmux
+alias te='[[ ! -z "$TMUX" ]] && eval "$(tmux show-environment -s)"'
+
+# Report logical $PWD (preserving symlinks) to tmux via OSC 7 (populates #{pane_path}).
+_osc7_cwd() {
+    [[ -n "$TMUX" ]] && printf '\e]7;file://%s%s\e\\' "${HOSTNAME}" "${PWD}"
+}
+PROMPT_COMMAND+=('_osc7_cwd')
+#+end_src
+
+* Bash Completion
+
+Install =bash-completion=, it gives lots of completion by default.
+
+#+begin_src bash
+# By default, tab complete file names.
+# - Change to complete for command
+complete -c man which
+# - Change to complete for command and function
+complete -cf sudo
+
+# Manual completion
+# Bazel
+source_if_exists ~/.bash_completion/bazel-complete.bash
+#+end_src
+
+* EDITOR and Emacs
+
+#+begin_src bash
+# export EDITOR="emacsclient -t -a emacs -nw"     # $EDITOR opens in terminal
+# export VISUAL="emacsclient -c -a emacs"         # $VISUAL opens in GUI mode
+export EDITOR="emacsclient -t -a 'emacs -Q -nw'"
+
+# Not setting visual because jj pick editor with JJ_EDITOR > VISUAL > EDITOR.
+# export VISUAL="emacs -Q"
+
+alias em="TERM=xterm-direct emacsclient -t"
+
+# When calling from terminal, start Emacs without window system.
+alias emacs="emacs -nw"
+alias emq="emacs -Q"                        # Emacs quick
+alias vim="emacs -Q"
+
+export COLORTERM=truecolor
+#+end_src
+
+* PS1
+
+#+begin_src bash
+if type __git_ps1 >/dev/null 2>&1; then
+    GIT_PS1='$(__git_ps1)'
+else
+    GIT_PS1=''
+fi
+DATE='$(date +"%Y-%m-%d %H:%M:%S")'
+
+# Do not export PS1! (Leak to sudo which does not handle GIT_PS1).
+PS1="""
+=== ${DATE} ===
+\[\e[01;31m\]\u\[\e[0;m\] @\H \[\e[01;34m\]\w\[\e[0m\]${GIT_PS1}
+> """
+#+end_src
+
+* Pager
+
+#+begin_src sh
+export PAGER=cat
+#+end_src
+
+* Git
+
+#+begin_src bash
+# Not necessary with the bash-completion package.
+source_if_exists /usr/share/git/completion/git-completion.bash
+source_if_exists /usr/share/git/completion/git-prompt.sh
+
+# Guix
+source_if_exists /run/current-system/profile/etc/profile.d/bash_completion.sh
+source_if_exists /run/current-system/profile/bin/git-prompt
+#+end_src
+
+* Command Not Found
+
+#+begin_src bash
+# Command not found (https://wiki.archlinux.org/title/Bash#Command_not_found)
+# Need `sudo pkgfile -u` to update the database before using it.
+source_if_exists /usr/share/doc/pkgfile/command-not-found.bash
+#+end_src
+
+* SSH with Cleanup
+
+To reproduce the escape issue:
+1. ssh <host>
+2. printf '\e[?1003h\e[?1006h'
+3. Press Enter, then =~.=
+
+#+begin_src bash
+_disable_mouse_mode() {
+    # Disable X10, normal, highlight, button-event, and any-event mouse tracking,
+    # as well as SGR/URXVT extended coordinate encoding modes.
+    printf '\e[?1000l\e[?1002l\e[?1003l\e[?1006l'
+}
+# For Bash 5.1+
+# To check the array: `printf '%s\n' "${PROMPT_COMMAND[@]}"`
+PROMPT_COMMAND+=('_disable_mouse_mode')
+PROMPT_COMMAND+=('cd .')
+#+end_src
+
+* Android
+
+On Arch, these packages are needed:
+- android-ndk r28.c-1
+- android-platform 36_r02-1
+- android-sdk 26.1.1-2
+- android-sdk-build-tools r35.0.1-1
+- android-sdk-platform-tools 36.0.0-1
+
+Or manually install the Android SDK (preferred):
+
+#+begin_src sh
+if [ -d "$HOME/.opt/android-sdk" ]; then
+    export ANDROID_HOME="$HOME/.opt/android-sdk"
+    export PATH=$ANDROID_HOME/platform-tools:$PATH # adb
+    export PATH=$ANDROID_HOME/cmdline-tools/latest/bin:$PATH # sdkmanager
+fi
+
+if [ -d "$HOME/.opt/android-sdk/ndk-bundle" ]; then
+    export ANDROID_NDK_HOME="$HOME/.opt/android-sdk/ndk-bundle"
+fi
+#+end_src

@@ -1,0 +1,116 @@
+# If not running interactively, don't do anything
+[[ $- != *i* ]] && return
+
+export PATH="${HOME}/.local/bin":"${HOME}/.cargo/bin":${PATH}
+
+# Source the file if exists.
+source_if_exists() {
+    local file="$1"
+    [[ -f "$file" ]] && . "$file"
+}
+
+alias grep="grep --color=auto"
+alias ip='ip -color=auto'
+export LESS='-R --use-color -Dd+r$Du+b$'
+
+export MANPAGER="less -R --use-color -Dd+r -Du+b"
+export MANROFFOPT="-P -c"
+
+alias ls='ls --color=auto'
+
+alias ll='ls -l'
+alias la='ls -A'
+alias tailf='tail -f'
+
+# cp/mv by rsync with progress
+alias rscp='rsync -aP'
+alias rsmv='rsync -aP --remove-source-files'
+
+# Always enable the unicode and truecolor features
+alias tmux="tmux -u -T RGB"
+
+# "-A" : reattach if session-name already exists
+# "-D" : detach other clients (ensure $SSH_TTY is always correct)
+alias tm="tmux new -A -D -s ${HOSTNAME}"
+
+# Update the Tmux environment if inside Tmux
+alias te='[[ ! -z "$TMUX" ]] && eval "$(tmux show-environment -s)"'
+
+# Report logical $PWD (preserving symlinks) to tmux via OSC 7 (populates #{pane_path}).
+_osc7_cwd() {
+    [[ -n "$TMUX" ]] && printf '\e]7;file://%s%s\e\\' "${HOSTNAME}" "${PWD}"
+}
+PROMPT_COMMAND+=('_osc7_cwd')
+
+# By default, tab complete file names.
+# - Change to complete for command
+complete -c man which
+# - Change to complete for command and function
+complete -cf sudo
+
+# Manual completion
+# Bazel
+source_if_exists ~/.bash_completion/bazel-complete.bash
+
+# export EDITOR="emacsclient -t -a emacs -nw"     # $EDITOR opens in terminal
+# export VISUAL="emacsclient -c -a emacs"         # $VISUAL opens in GUI mode
+export EDITOR="emacsclient -t -a 'emacs -Q -nw'"
+
+# Not setting visual because jj pick editor with JJ_EDITOR > VISUAL > EDITOR.
+# export VISUAL="emacs -Q"
+
+alias em="TERM=xterm-direct emacsclient -t"
+
+# When calling from terminal, start Emacs without window system.
+alias emacs="emacs -nw"
+alias emq="emacs -Q"                        # Emacs quick
+alias vim="emacs -Q"
+
+export COLORTERM=truecolor
+
+if type __git_ps1 >/dev/null 2>&1; then
+    GIT_PS1='$(__git_ps1)'
+else
+    GIT_PS1=''
+fi
+DATE='$(date +"%Y-%m-%d %H:%M:%S")'
+
+# Do not export PS1! (Leak to sudo which does not handle GIT_PS1).
+PS1="""
+=== ${DATE} ===
+\[\e[01;31m\]\u\[\e[0;m\] @\H \[\e[01;34m\]\w\[\e[0m\]${GIT_PS1}
+> """
+
+export PAGER=cat
+
+# Not necessary with the bash-completion package.
+source_if_exists /usr/share/git/completion/git-completion.bash
+source_if_exists /usr/share/git/completion/git-prompt.sh
+
+# Guix
+source_if_exists /run/current-system/profile/etc/profile.d/bash_completion.sh
+source_if_exists /run/current-system/profile/bin/git-prompt
+
+# Command not found (https://wiki.archlinux.org/title/Bash#Command_not_found)
+# Need `sudo pkgfile -u` to update the database before using it.
+source_if_exists /usr/share/doc/pkgfile/command-not-found.bash
+
+_disable_mouse_mode() {
+    # Disable X10, normal, highlight, button-event, and any-event mouse tracking,
+    # as well as SGR/URXVT extended coordinate encoding modes.
+    printf '\e[?1000l\e[?1002l\e[?1003l\e[?1006l'
+}
+# For Bash 5.1+
+# To check the array: `printf '%s\n' "${PROMPT_COMMAND[@]}"`
+PROMPT_COMMAND+=('_disable_mouse_mode')
+PROMPT_COMMAND+=('cd .')
+
+if [ -d "$HOME/.opt/android-sdk" ]; then
+    export ANDROID_HOME="$HOME/.opt/android-sdk"
+    export PATH=$ANDROID_HOME/platform-tools:$PATH # adb
+    export PATH=$ANDROID_HOME/cmdline-tools/latest/bin:$PATH # sdkmanager
+fi
+
+if [ -d "$HOME/.opt/android-sdk/ndk-bundle" ]; then
+    export ANDROID_NDK_HOME="$HOME/.opt/android-sdk/ndk-bundle"
+fi
