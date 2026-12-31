@@ -16,11 +16,8 @@ Shared coding-agent rules and skills are stored as plain Markdown under `agents/
 
 ### Literate Sources & Tangling
 - Always edit the `.org` source file, never the tangled output directly.
-- After editing outside Emacs, re-tangle with:
-  ```bash
-  emacs --batch -l org --eval '(org-babel-tangle-file "<path/to/file.org>")'
-  ```
-- Validate generated outputs (`bash -n bash/bashrc`, isolated `tmux -L test -f tmux/tmux.conf start-server \; kill-server`).
+- After editing outside Emacs, re-tangle with `make tangle` (or `emacs --batch -l org --eval '(org-babel-tangle-file "<path/to/file.org>")'`).
+- Validate with `make check` (non-destructive tangle-drift check, `bash -n bash/bashrc`, isolated `tmux` parse check, and Emacs `check-parens`).
 
 ### Cross-Platform Compatibility (Linux / Guix / macOS)
 - Guard GNU- or modern-ncurses-only features before enabling them unconditionally (for example, `tmux-direct` terminfo is absent on stock macOS; BSD `ls` lacks `--dired`).

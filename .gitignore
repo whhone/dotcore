@@ -1,0 +1,10 @@
+# Editor backups, autosaves, and lockfiles
+*~
+\#*\#
+.\#*
+
+# Compiled Emacs Lisp
+*.elc
+
+# OS metadata
+.DS_Store
