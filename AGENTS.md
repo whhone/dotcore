@@ -2,11 +2,14 @@
 
 ## Repository Overview
 
-`dotcore` contains reusable, cross-platform literate configurations for Emacs, Bash, and tmux.
-Configurations are authored in `.org` files and tangled to their generated outputs via Org Babel:
+`dotcore` contains reusable, cross-platform configurations for Emacs, Bash, tmux, and coding agents.
+Emacs, Bash, and tmux configurations are authored in `.org` files and tangled to their generated outputs via Org Babel:
 - `emacs/emacs.org` -> `emacs/emacs.el`
 - `bash/bash.org` -> `bash/bashrc`
 - `tmux/tmux.org` -> `tmux/tmux.conf`
+
+Shared coding-agent rules are stored as plain Markdown under `agents/`:
+- `agents/AGENTS.md`: shared cross-agent, cross-machine rules
 
 ## Conventions
 

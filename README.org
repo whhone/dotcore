@@ -52,6 +52,40 @@ git clone https://github.com/tmux-plugins/tpm ~/.config/tmux/plugins/tpm
 
 Then press =prefix + I= inside tmux to install plugins. If you declare additional =@plugin= entries after =source-file=, call =run '~/.config/tmux/plugins/tpm/tpm'= again at the end of your local =tmux.conf=.
 
+** Agents
+
+Shared rules live in =agents/AGENTS.md=. Each machine keeps its own local rules file and references =~/.core/agents/AGENTS.md=:
+
+- *agy* (=~/.gemini/config/AGENTS.md=, use expanded absolute path):
+
+#+begin_src markdown
+@[dotcore](/home/<user>/.core/agents/AGENTS.md)
+
+# Machine-Local Rules
+...
+#+end_src
+
+- *codex* (=~/.codex/AGENTS.md=):
+
+#+begin_src markdown
+# Global instructions
+
+Before starting any task, read `~/.core/agents/AGENTS.md`
+and follow its instructions.
+
+# Machine-Local Rules
+...
+#+end_src
+
+- *claude* (=~/.claude/CLAUDE.md=):
+
+#+begin_src markdown
+@~/.core/agents/AGENTS.md
+
+# Machine-Local Rules
+...
+#+end_src
+
 * Source & Tangling
 
 =emacs/emacs.org=, =bash/bash.org=, and =tmux/tmux.org= are the literate sources of truth and tangle to =emacs/emacs.el=, =bash/bashrc=, and =tmux/tmux.conf= automatically when saved in Emacs with =org-auto-tangle-mode=, or from the command line via:
