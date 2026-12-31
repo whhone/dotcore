@@ -8,8 +8,9 @@ Emacs, Bash, and tmux configurations are authored in `.org` files and tangled to
 - `bash/bash.org` -> `bash/bashrc`
 - `tmux/tmux.org` -> `tmux/tmux.conf`
 
-Shared coding-agent rules are stored as plain Markdown under `agents/`:
+Shared coding-agent rules and skills are stored as plain Markdown under `agents/`:
 - `agents/AGENTS.md`: shared cross-agent, cross-machine rules
+- `agents/skills/<name>/SKILL.md`: shared skills (symlinked per agent)
 
 ## Conventions
 
