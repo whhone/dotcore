@@ -23,8 +23,8 @@ Cross-agent, cross-machine guidelines included from each agent's local global ru
 
 - **Use Conventional Commits:** Follow the Conventional Commits specification for commit messages.
 - **Scope Changes Cleanly:** Keep diffs minimal and focused on the requested change. Ask before bundling unrelated work (refactors, migrations, benchmarks). When moving, replacing, or broadening a feature, clean up dead code and rename identifiers whose scope changed (or propose it as a follow-up commit).
-- **Keep Docs Up to Date:** Update affected `AGENTS.md` or `README.md` entries when changing documented architecture, routes, commands, or layout.
-- **Keep File History:** Preserve history when moving or copying files (e.g., `git mv`, `hg mv`, `hg cp`, or `hg cp --after --at-rev . ${before} ${after}`).
+- **Keep Docs Up to Date:** Update affected `AGENTS.md`, `README.md`, or `README.org` entries when changing documented architecture, routes, commands, or layout.
+- **Keep File History:** Preserve history when moving or copying files (e.g., `git mv`, `hg mv`, `hg cp`, or `hg cp --after --at-rev . ${before} ${after}` where supported).
 
 ## Tooling & Token Efficiency
 
