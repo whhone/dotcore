@@ -10,7 +10,7 @@
 
 This is my personal Emacs configuration, shared publicly and updated regularly. I hope it serves as a helpful resource for you. To use it, see [[https://github.com/whhone/dotcore][whhone/dotcore]].
 
-* Enable lexical binding
+* Enable Lexical Binding
 
 Lexical binding is a fundamental feature in Emacs Lisp that determines how variables are resolved, preferring lexical scope over dynamic scope. Enabling lexical binding is generally recommended as it improves code readability, maintainability, performance, and security.
 
@@ -34,7 +34,8 @@ To enable lexical binding for a specific Emacs Lisp file, add a file variable li
 #+end_src
 
 * Startup
-** Enhanced debug logging for =--debug-init=
+
+** Enhanced Debug Logging for =--debug-init=
 
 #+begin_src emacs-lisp
 (when init-file-debug
@@ -69,7 +70,7 @@ To enable lexical binding for a specific Emacs Lisp file, add a file variable li
   (add-hook 'after-init-hook #'use-package-report))
 #+end_src
 
-** Keep customizations separate
+** Keep Customizations Separate
 
 To avoid =init.el= from modified by Custom, direct Emacs to save customizations to a separate file. Set the variable =custom-file= and load the specified file. The following code snippet ensures the file exists before attempting to load it.
 
@@ -85,7 +86,7 @@ To avoid =init.el= from modified by Custom, direct Emacs to save customizations 
 (load custom-file)
 #+end_src
 
-** Show the init time as startup message
+** Show Init Time as Startup Message
 
 #+begin_src emacs-lisp
 (define-advice startup-echo-area-message
@@ -93,7 +94,7 @@ To avoid =init.el= from modified by Custom, direct Emacs to save customizations 
   (format "Emacs init time: %s" (emacs-init-time)))
 #+end_src
 
-** use-package - Defer loading
+** =use-package=: Defer Loading
 :PROPERTIES:
 :ID:       6627957e-a657-4bdd-885f-d01a1208cf2d
 :END:
@@ -119,7 +120,7 @@ To avoid =init.el= from modified by Custom, direct Emacs to save customizations 
 (use-package diminish)
 #+end_src
 
-** gcmh - Garbage Collection
+** =gcmh=: Garbage Collection
 
 To reduce the startup time of Emacs, you can increase the garbage collection threshold to a higher value. See https://www.reddit.com/r/emacs/comments/3kqt6e. This reduced my startup time by half.
 - To check the startup time, use =(emacs-init-time)=.
@@ -134,9 +135,56 @@ To reduce the startup time of Emacs, you can increase the garbage collection thr
   :init (gcmh-mode 1))
 #+end_src
 
+** =exec-path-from-shell=
+
+#+begin_src emacs-lisp
+(use-package exec-path-from-shell
+  :demand t
+  :config
+  (exec-path-from-shell-initialize))
+#+end_src
+
+** Startup Screen & Scratch Buffer
+
+Inhibit the startup screen, shorten the scratch buffer's message, and open Dired in the current =default-directory= initially, if it is a project.
+
+When files or directories are passed on the command line, keep them displayed without splitting with =*scratch*= or project Dired.
+
+#+begin_src emacs-lisp
+(setopt inhibit-startup-screen t)
+(setopt initial-scratch-message ";; scratch buffer\n\n")
+
+(add-hook 'emacs-startup-hook
+          (lambda ()
+            (when (and (not (buffer-file-name))
+                       (not (derived-mode-p 'dired-mode))
+                       (project-current))
+              (dired default-directory))))
+
+;; (setopt initial-scratch-message ";; Run M-x lisp-interaction-mode for Lisp programming.\n\n")
+;; (setopt initial-major-mode 'fundamental-mode)
+#+end_src
+
+** Exit Confirmation & Dialogs
+
+#+begin_src emacs-lisp
+;; Use shorter "y" or "n" to confirm killing emacs.
+(setopt confirm-kill-emacs 'y-or-n-p)
+
+;; When using `emacsclient`, confirm before closing the client frame.
+(define-advice server-save-buffers-kill-terminal
+    (:before (&rest _args) warn-before-killing)
+  "Ask whether you really want to `server-save-buffers-kill-terminal'."
+  (unless (y-or-n-p "Close the client frame?")
+    (user-error "Aborted")))
+
+;; Don't pop up UI dialogs when prompting
+(setopt use-dialog-box nil)
+#+end_src
+
 * Package Management
 
-** package -- Add "melpa" to Package Archives
+** =package=: Add MELPA to Package Archives
 
 #+begin_src emacs-lisp
 (use-package package
@@ -172,9 +220,9 @@ Disable the annoying warning messages while Emacs is compiling packages in the b
 
 * Editing
 
-** Global keybinding overrides
+** Global Keybinding Overrides
 
-Inspired by Prod's  https://protesilaos.com/codelog/2026-07-08-emacs-global-keybinding-overrides/.
+Inspired by Prod's https://protesilaos.com/codelog/2026-07-08-emacs-global-keybinding-overrides/.
 
 My solution is to use an advice to mirror the global keymap to a minor mode so I can always use =keymap-global-set= in the Emacs config.
 
@@ -210,7 +258,7 @@ To avoid accidentally activating keybindings that I rarely use, I unset some of 
 [2025-05-05 Mon] I gradually came to appreciate and embrace the original keybindings. Many of them work on shell (e.g., bash) as well. I might remove or reduce this section.
 
 #+begin_src emacs-lisp
-;; Disabe some Emacs's default keybindings.
+;; Disable some Emacs's default keybindings.
 (dolist (key '(; "C-v"    ; scroll-up-command    (Chrome OS: Launcher + <up>)
                ; "M-v"    ; scroll-down-command  (Chrome OS: Launcher + <down>)
                ; "C-n"    ; next-line            (Chrome OS: <down>)
@@ -222,7 +270,7 @@ To avoid accidentally activating keybindings that I rarely use, I unset some of 
                ; "C-o"    ; open-line
                ; "C-x C-o" ; delete-blank-lines
                ; "M-l"    ; downcase-word
-               ; "M-u"    ; upcase-wrod
+               ; "M-u"    ; upcase-word
                ; "C-t"    ; switch-char
                ; "C-j"    ; electric-newline-and-maybe-indent
                ; "M-j"    ; default-indent-new-line
@@ -238,9 +286,9 @@ To avoid accidentally activating keybindings that I rarely use, I unset some of 
 ;;     (keymap-global-unset (concat prefix (number-to-string i)))))
 #+end_src
 
-** display-line-numbers
+** =display-line-numbers=
 
-I avoid global settings like ~global-display-line-numbers-mode~ and only enable stuff when I need to, like in ~prog-mode~. I use global settings only if that is globally applicable everywhere.
+I avoid global settings like =global-display-line-numbers-mode= and only enable stuff when I need to, like in =prog-mode=. I use global settings only if that is globally applicable everywhere.
 
 #+begin_src emacs-lisp
 (use-package display-line-numbers
@@ -249,7 +297,7 @@ I avoid global settings like ~global-display-line-numbers-mode~ and only enable 
   )
 #+end_src
 
-** display-fill-column-indicator
+** =display-fill-column-indicator=
 
 #+begin_src emacs-lisp
 (use-package display-fill-column-indicator
@@ -259,7 +307,7 @@ I avoid global settings like ~global-display-line-numbers-mode~ and only enable 
 (setopt fill-column 80)
 #+end_src
 
-** hl-line
+** =hl-line=
 
 #+begin_src emacs-lisp
 (use-package hl-line
@@ -267,7 +315,7 @@ I avoid global settings like ~global-display-line-numbers-mode~ and only enable 
   :hook ((prog-mode-hook tabulated-list-mode-hook org-agenda-mode-hook) . hl-line-mode))
 #+end_src
 
-** Apply prog-mode to some non-prog-modes
+** Apply =prog-mode= to Some Non-Programming Modes
 
 Especially for config files.
 
@@ -277,7 +325,7 @@ Especially for config files.
 (add-hook 'jinja2-mode-hook (lambda () (run-hooks 'prog-mode-hook)))
 #+end_src
 
-** goto-address
+** =goto-address=
 
 #+begin_src emacs-lisp
 (use-package goto-addr
@@ -285,54 +333,16 @@ Especially for config files.
   :init (global-goto-address-mode 1))
 #+end_src
 
-** paren
+** =paren=
 
-I type all paren by myself. I don't use  =electric-pair-mode= which is too smart for me.
+I type all paren by myself. I don't use =electric-pair-mode= which is too smart for me.
 
 #+begin_src emacs-lisp
 (use-package paren
   :init (setopt show-paren-delay 0.0))
 #+end_src
 
-** editorconfig-mode
-
-Enforce project coding styles from =.editorconfig= files (built-in since Emacs 30).
-
-#+begin_src emacs-lisp
-(use-package editorconfig
-  :init
-  (editorconfig-mode 1))
-#+end_src
-
-** imenu
-
-Automatically refresh the buffer's imenu index when the buffer changes.
-
-#+begin_src emacs-lisp
-(use-package imenu
-  :custom
-  (imenu-auto-rescan t))
-#+end_src
-
-** view-read-only
-
-Enable =view-mode= automatically in read-only buffers.
-
-#+begin_src emacs-lisp
-(use-package view
-  :custom
-  (view-read-only t))
-#+end_src
-
-** scroll-error-top-bottom
-
-Move point to buffer start/end on =C-v=/=M-v= before signaling a scroll error.
-
-#+begin_src emacs-lisp
-(setopt scroll-error-top-bottom t)
-#+end_src
-
-** visual-line-mode - "word-wrap"
+** =visual-line-mode=: Word Wrap
 
 #+begin_src emacs-lisp
 (use-package emacs
@@ -340,7 +350,7 @@ Move point to buffer start/end on =C-v=/=M-v= before signaling a scroll error.
   :hook ((text-mode-hook help-mode-hook diff-mode-hook) . visual-line-mode))
 #+end_src
 
-** truncate-lines
+** =truncate-lines=
 
 Give each line of text just one screen line in =prog-mode=.
 
@@ -363,18 +373,199 @@ Shows trailing whitespaces only for file visiting buffers.
 
 When need to be more advanced, use =whitespace-mode= or =whitespace-newline-mode= to make whitespace more visible.
 
-** Better ~save-buffer~
+** =editorconfig-mode=
 
-I made few improvements to ~save-buffer~:
+Enforce project coding styles from =.editorconfig= files (built-in since Emacs 30).
+
+#+begin_src emacs-lisp
+(use-package editorconfig
+  :init
+  (editorconfig-mode 1))
+#+end_src
+
+** =imenu=
+
+Automatically refresh the buffer's imenu index when the buffer changes.
+
+#+begin_src emacs-lisp
+(use-package imenu
+  :custom
+  (imenu-auto-rescan t))
+#+end_src
+
+** =view-read-only=
+
+Enable =view-mode= automatically in read-only buffers.
+
+#+begin_src emacs-lisp
+(use-package view
+  :custom
+  (view-read-only t))
+#+end_src
+
+** Indent with Space
+
+#+begin_src emacs-lisp
+(setopt indent-tabs-mode nil)
+
+;; In case tab is used for indentation, use 2 as the width.
+(setopt tab-width 2)
+#+end_src
+
+** Sentence End with Single Space
+
+By default, Emacs treat a period followed by double spaces as the end of sentence. This is old-fashioned and uncommon now.
+
+#+begin_src emacs-lisp
+(setopt sentence-end-double-space nil)
+#+end_src
+
+** =delete-selection-mode=: Delete Selected Text Before Editing
+
+#+begin_src emacs-lisp
+(use-package delsel
+  :init (delete-selection-mode +1))
+
+;; Mouse middle-click yanks where the point is, not where the mouse is.
+(setopt mouse-yank-at-point t)
+#+end_src
+
+** =scroll-error-top-bottom=
+
+Move point to buffer start/end on =C-v=/=M-v= before signaling a scroll error.
+
+#+begin_src emacs-lisp
+(setopt scroll-error-top-bottom t)
+#+end_src
+
+** Smooth Scrolling
+
+The default Emacs scrolling behavior is really weird and different from other modern editors. However, the result is still not ideal.
+
+#+begin_src emacs-lisp
+;; Scroll just enough text to bring point into view and never centers point.
+(setopt scroll-conservatively 101)
+
+;; Update the scroll amount with meta, from window height to 5.
+
+(use-package mwheel
+  :ensure emacs
+  :demand
+  :config
+  (setcdr (assoc '(meta) mouse-wheel-scroll-amount) 5))
+#+end_src
+
+** Keyboard Scrolling
+
+#+begin_src emacs-lisp
+;; Use M-p, M-n to "scroll" (actually, move lines).
+(defun my/next-line () (interactive) (next-line 10))
+(defun my/previous-line () (interactive) (previous-line 10))
+
+(keymap-global-set "M-p" #'my/previous-line)
+(keymap-global-set "M-n" #'my/next-line)
+;; (keymap-global-set "<prior>" #'my/previous-line)
+;; (keymap-global-set "<next>" #'my/next-line)
+#+end_src
+
+** Moving Lines
+
+Moving lines up and down are very common editing operations to me. This [[https://stackoverflow.com/questions/2423834/move-line-region-up-and-down-in-emacs][stackoverflow entry]] has more fancy answers but these two are exactly what I need.
+
+#+begin_src emacs-lisp
+;; move line up
+(defun my/move-line-up ()
+  (interactive)
+  (when (> (line-number-at-pos) 1)
+    (transpose-lines 1)
+    (previous-line 2)))
+
+;; move line down
+(defun my/move-line-down ()
+  (interactive)
+  (when (< (line-number-at-pos) (count-lines (point-min) (point-max)))
+    (next-line 1)
+    (transpose-lines 1)
+    (previous-line 1)))
+
+(keymap-global-set "M-S-<up>" #'my/move-line-up)
+(keymap-global-set "M-S-<down>" #'my/move-line-down)
+#+end_src
+
+- [ ] try [[https://github.com/rejeep/drag-stuff.el][drag-stuff.el]]
+
+** Kill the Current Lines
+
+In Emacs, =C-a C-k= is the keybinding to kill the current whole line. This trick also works in bash! If =kill-whole-line= is non-null, kill the terminating newline. This behavior is usually what I prefer.
+
+#+begin_src emacs-lisp
+(setopt kill-whole-line t)
+#+end_src
+
+Note that =C-S-<backspace>= maps to a function =kill-whole-line= that works in GUI but not terminal.
+
+** No Duplicates in the Kill Ring
+
+#+begin_src emacs-lisp
+(setopt kill-do-not-save-duplicates t)
+#+end_src
+
+** =whole-line-or-region=
+:PROPERTIES:
+:ID:       29a3bbb1-f5d5-41dc-b793-cb6c07cb5953
+:END:
+
+[[https://github.com/purcell/whole-line-or-region][whole-line-or-region]] brings some modern behaviors to Emacs:
+- C-w :: kill the whole line if no region is selected
+- M-w :: copy the whole line if no region is selected
+
+For example, to replicate Vim's  =dd= (delete line) then =p= (paste the line). Do =C-w= and then =C-y= with =whole-line-or-region= mode enabled.
+
+#+begin_src emacs-lisp
+(use-package whole-line-or-region
+  :diminish whole-line-or-region-local-mode
+  :init (whole-line-or-region-global-mode))
+#+end_src
+
+** Comment Line
+
+By default, =comment-line= forwards one line afterwards. I add an advice to keep the point position.
+
+#+begin_src emacs-lisp
+(define-advice comment-line
+    (:around (orig-func &rest args) with-save-excursion)
+  "`comment-line' without forwarding 1 line."
+  (save-excursion (apply orig-func args)))
+#+end_src
+
+** Case-Sensitive =replace-string=
+
+=M-x replace-string= preserves case in each match if =case-replace=
+(preserve case) and =case-fold-search= (ignore case) are non-nil. The
+latter makes =replace-string= case-insensitive.
+
+I prefer case-sensitive =replace-string= and apply the customization
+from https://stackoverflow.com/a/5346216.
+
+#+begin_src emacs-lisp
+(define-advice replace-string
+    (:around (orig-fun &rest args) with-case-fold-search-nil)
+  (let ((case-fold-search nil))
+    (apply orig-fun args)))
+#+end_src
+
+** Better =save-buffer=
+
+I made few improvements to =save-buffer=:
 1. do not save for non-file-visiting buffer (See [[https://whhone.com/posts/my-save-buffer][my blog post]])
 2. clean up whitespace =(whitespace-cleanup)=
 3. save asynchronously with thread to avoid blocking the UI
 
-~before-save-hook~ does not work for =(whitespace-cleanup)=:
+=before-save-hook= does not work for =(whitespace-cleanup)=:
 1. When the current line has trailing space.
 2. After saving the file (the trailing space is not removed, as expected).
 3. Move the cursor to the next line.
-4. Save the file again, the ~before-save-hook~ is not triggered because the file has not been altered from the last save.
+4. Save the file again, the =before-save-hook= is not triggered because the file has not been altered from the last save.
 
 #+begin_src emacs-lisp
 (defvar my/save-buffer-with-thread nil
@@ -518,133 +709,6 @@ I don't use backup files often as I use git to manage most of my org files. Howe
 (setopt vc-make-backup-files t)
 #+end_src
 
-** delete-selection-mode - Delete the selected text before editing
-
-#+begin_src emacs-lisp
-(use-package delsel
-  :init (delete-selection-mode +1))
-
-;; Mouse middle-click yanks where the point is, not where the mouse is.
-(setopt mouse-yank-at-point t)
-#+end_src
-
-** Smooth Scrolling
-
-The default Emacs scrolling behavior is really weird and different from other modern editors. However, the result is still not ideal.
-
-#+begin_src emacs-lisp
-;; Scroll just enough text to bring point into view and never centers point.
-(setopt scroll-conservatively 101)
-
-;; Update the scroll amount with meta, from window height to 5.
-
-(use-package mwheel
-  :ensure emacs
-  :demand
-  :config
-  (setcdr (assoc '(meta) mouse-wheel-scroll-amount) 5))
-#+end_src
-
-** Keyboard Scrolling
-
-#+begin_src emacs-lisp
-;; Use M-p, M-n to "scroll" (actually, move lines).
-(defun my/next-line () (interactive) (next-line 10))
-(defun my/previous-line () (interactive) (previous-line 10))
-
-(keymap-global-set "M-p" #'my/previous-line)
-(keymap-global-set "M-n" #'my/next-line)
-;; (keymap-global-set "<prior>" #'my/previous-line)
-;; (keymap-global-set "<next>" #'my/next-line)
-#+end_src
-
-** Moving Lines
-
-Moving lines up and down are very common editing operations to me. This [[https://stackoverflow.com/questions/2423834/move-line-region-up-and-down-in-emacs][stackoverflow entry]] has more fancy answers but these two are exactly what I need.
-
-#+begin_src emacs-lisp
-;; move line up
-(defun my/move-line-up ()
-  (interactive)
-  (when (> (line-number-at-pos) 1)
-    (transpose-lines 1)
-    (previous-line 2)))
-
-;; move line down
-(defun my/move-line-down ()
-  (interactive)
-  (when (< (line-number-at-pos) (count-lines (point-min) (point-max)))
-    (next-line 1)
-    (transpose-lines 1)
-    (previous-line 1)))
-
-(keymap-global-set "M-S-<up>" #'my/move-line-up)
-(keymap-global-set "M-S-<down>" #'my/move-line-down)
-#+end_src
-
-- [ ] try [[https://github.com/rejeep/drag-stuff.el][drag-stuff.el]]
-
-** Kill the Current Lines
-
-In Emacs, =C-a C-k= is the keybinding to kill the current whole line. This trick also works in bash! If =kill-whole-line= is non-null, kill the terminating newline. This behavior is usually what I prefer.
-
-#+begin_src emacs-lisp
-(setopt kill-whole-line t)
-#+end_src
-
-Note that =C-S-<backspace>= maps to a function =kill-whole-line= that works in GUI but not terminal.
-
-** No Duplicates in the Kill Ring
-
-#+begin_src emacs-lisp
-(setopt kill-do-not-save-duplicates t)
-#+end_src
-
-** whole-line-or-region
-:PROPERTIES:
-:ID:       29a3bbb1-f5d5-41dc-b793-cb6c07cb5953
-:END:
-
-[[https://github.com/purcell/whole-line-or-region][whole-line-or-region]] brings some modern behaviors to Emacs:
-- C-w :: kill the whole line if no region is selected
-- M-w :: copy the whole line if no region is selected
-
-For example, to replicate Vim's  =dd= (delete line) then =p= (paste the line). Do =C-w= and then =C-y= with =whole-line-or-region= mode enabled.
-
-#+begin_src emacs-lisp
-(use-package whole-line-or-region
-  :diminish whole-line-or-region-local-mode
-  :init (whole-line-or-region-global-mode))
-#+end_src
-
-** Comment Line
-
-By default, =comment-line= forwards one line afterwards. I add an advice to keep the point position.
-
-#+begin_src emacs-lisp
-(define-advice comment-line
-    (:around (orig-func &rest args) with-save-excursion)
-  "`comment-line' without forwarding 1 line."
-  (save-excursion (apply orig-func args)))
-#+end_src
-
-** Sentence End with Single Space
-
-By default, Emacs treat a period followed by double spaces as the end of sentence. This is old-fashioned and uncommon now.
-
-#+begin_src emacs-lisp
-(setopt sentence-end-double-space nil)
-#+end_src
-
-** Indent with Space
-
-#+begin_src emacs-lisp
-(setopt indent-tabs-mode nil)
-
-;; In case tab is used for indentation, use 2 as the width.
-(setopt tab-width 2)
-#+end_src
-
 ** Rename File and Buffer Together
 
 See https://emacs.readthedocs.io/en/latest/file_management.html.
@@ -672,23 +736,38 @@ See http://emacsredux.com/blog/2013/04/03/delete-file-and-buffer/. If you like t
 (keymap-global-set "C-x K" #'my/delete-file-and-buffer)
 #+end_src
 
-** Case-sensitive =replace-string=
-
-=M-x replace-string= preserves case in each match if =case-replace=
-(preserve case) and =case-fold-search= (ignore case) are non-nil. The
-latter makes =replace-string= case-insensitive.
-
-I prefer case-sensitive =replace-string= and apply the customization
-from https://stackoverflow.com/a/5346216.
+** Copy Filename
 
 #+begin_src emacs-lisp
-(define-advice replace-string
-    (:around (orig-fun &rest args) with-case-fold-search-nil)
-  (let ((case-fold-search nil))
-    (apply orig-fun args)))
+(defun my/show-and-copy-path (&optional arg)
+  "Show and copy the path to the current file or Dired directory in the
+minibuffer. Returns the relative path if it is inside a project.el's
+root; otherwise, returns the absolute path. With prefix argument ARG,
+always copy the absolute path."
+  (interactive "P")
+  (let* ((file-name (or (buffer-file-name)
+                        (and (derived-mode-p 'dired-mode)
+                             (dired-current-directory))))
+         (path-to-copy file-name))
+    (unless file-name (user-error "Buffer not visiting a file or directory"))
+
+    (unless arg
+      (when (and (fboundp 'project-current)
+                 (project-current))
+        (let ((project-root (project-root (project-current))))
+          (when (file-in-directory-p file-name project-root)
+            ;; note: must use setq here.
+            (setq path-to-copy (file-relative-name file-name project-root))))))
+
+    (kill-new path-to-copy)
+    (unless (display-graphic-p)
+      (clipetty--emit (clipetty--osc path-to-copy t)))
+    (minibuffer-message "%s" path-to-copy)))
+
+(keymap-global-set "C-c n" #'my/show-and-copy-path)
 #+end_src
 
-** recentf - keep track of recently opened files
+** =recentf=: Track Recently Opened Files
 
 #+begin_src emacs-lisp
 (use-package recentf
@@ -701,7 +780,7 @@ from https://stackoverflow.com/a/5346216.
   (recentf-mode +1))
 #+end_src
 
-** saveplace - automatically save place in files
+** =saveplace=: Automatically Save Place in Files
 
 
 #+begin_src emacs-lisp
@@ -715,15 +794,7 @@ from https://stackoverflow.com/a/5346216.
   (save-place-mode 1))
 #+end_src
 
-** wgrep
-
-Note: Emacs 31 provides a built-in =grep-edit-mode=.
-
-#+begin_src emacs-lisp
-(use-package wgrep)
-#+end_src
-
-** yasnippet - template system
+** =yasnippet=: Template System
 
 #+begin_src emacs-lisp
 (use-package yasnippet
@@ -760,37 +831,6 @@ Note: Emacs 31 provides a built-in =grep-edit-mode=.
      ]))
 #+end_src
 
-** Copy filename
-
-#+begin_src emacs-lisp
-(defun my/show-and-copy-path (&optional arg)
-  "Show and copy the path to the current file or Dired directory in the
-minibuffer. Returns the relative path if it is inside a project.el's
-root; otherwise, returns the absolute path. With prefix argument ARG,
-always copy the absolute path."
-  (interactive "P")
-  (let* ((file-name (or (buffer-file-name)
-                        (and (derived-mode-p 'dired-mode)
-                             (dired-current-directory))))
-         (path-to-copy file-name))
-    (unless file-name (user-error "Buffer not visiting a file or directory"))
-
-    (unless arg
-      (when (and (fboundp 'project-current)
-                 (project-current))
-        (let ((project-root (project-root (project-current))))
-          (when (file-in-directory-p file-name project-root)
-            ;; note: must use setq here.
-            (setq path-to-copy (file-relative-name file-name project-root))))))
-
-    (kill-new path-to-copy)
-    (unless (display-graphic-p)
-      (clipetty--emit (clipetty--osc path-to-copy t)))
-    (minibuffer-message "%s" path-to-copy)))
-
-(keymap-global-set "C-c n" #'my/show-and-copy-path)
-#+end_src
-
 ** Miscellaneous
 
 #+begin_src emacs-lisp
@@ -802,6 +842,7 @@ always copy the absolute path."
 #+end_src
 
 * Appearance
+
 ** Font and Font Size Scaling
 
 My default font is "Hack" or "Meslo". I also use "WenQuanYi Micro Hei" for Chinese, Japanese, and Korean characters (CJK) and "Noto Color Emoji" for emojis.
@@ -893,7 +934,7 @@ Here are the fonts and scale factors I used on the right side above:
 
 ** Modus Theme
 
-Note that there is a command ~M-x modus-themes-toggle~ to toggle the dark and light modus theme. Thanks to [[https://www.youtube.com/watch?v=JJPokfFxyFo][this video]]. I found the Modus themes is less buggy than doom theme, with the ~which-key~ package.
+Note that there is a command =M-x modus-themes-toggle= to toggle the dark and light modus theme. Thanks to [[https://www.youtube.com/watch?v=JJPokfFxyFo][this video]]. I found the Modus themes is less buggy than doom theme, with the =which-key= package.
 
 #+begin_src emacs-lisp
 (use-package modus-themes
@@ -1054,27 +1095,6 @@ Avoids `wrong-type-argument listp' in modes like `nov-mode' that set
   (column-number-mode))
 #+end_src
 
-** Startup Screen & Scratch Buffer
-
-Inhibit the startup screen, shorten the scratch buffer's message, and open Dired in the current =default-directory= initially, if it is a project.
-
-When files or directories are passed on the command line, keep them displayed without splitting with =*scratch*= or project Dired.
-
-#+begin_src emacs-lisp
-(setopt inhibit-startup-screen t)
-(setopt initial-scratch-message ";; scratch buffer\n\n")
-
-(add-hook 'emacs-startup-hook
-          (lambda ()
-            (when (and (not (buffer-file-name))
-                       (not (derived-mode-p 'dired-mode))
-                       (project-current))
-              (dired default-directory))))
-
-;; (setopt initial-scratch-message ";; Run M-x lisp-interaction-mode for Lisp programming.\n\n")
-;; (setopt initial-major-mode 'fundamental-mode)
-#+end_src
-
 ** Cursor
 
 Customize the cursor's color using the =cursor= face.
@@ -1088,7 +1108,7 @@ Customize the cursor's color using the =cursor= face.
 
 ** Winner Mode
 
-Winner Mode is a global minor mode. When activated, it allows you to "undo" (and "redo") changes in the window configuration with the key commands ~C-c left~ and ~C-c right~.
+Winner Mode is a global minor mode. When activated, it allows you to "undo" (and "redo") changes in the window configuration with the key commands =C-c left= and =C-c right=.
 
 #+begin_src emacs-lisp
 (use-package winner
@@ -1225,7 +1245,7 @@ I have tried few ways for rebalancing windows:
 (3) balances without changing the side windows.
 (4) balances all windows in the current frame including the side windows. However, the main window and the side window are weighted equally. e.g., 3 buffers in the main windows and 3 buffers in the side windows have different width.
 
-** use =|= and =-= for Splitting Right and Below
+** Use =|= and =-= for Splitting Right and Below
 
 The default =C-x 2= and =C-x 3= are hard to reason. Also add "-" and "|".
 
@@ -1254,7 +1274,7 @@ To ensure predictable behavior for =(other-window)=, my preferred Emacs frame la
 (add-hook 'window-configuration-change-hook #'my/update-split-width-threshold)
 #+end_src
 
-** display-buffer-alist
+** =display-buffer-alist=
 
 #+begin_src emacs-lisp
 (defun my/side-window-config
@@ -1344,7 +1364,7 @@ To ensure predictable behavior for =(other-window)=, my preferred Emacs frame la
     (set-window-dedicated-p (selected-window) t)))
 #+end_src
 
-** avy: Navigate to Visible Text
+** =avy=: Navigate to Visible Text
 
 [2025-03-31 Mon] Experimenting this package.
 
@@ -1354,7 +1374,8 @@ To ensure predictable behavior for =(other-window)=, my preferred Emacs frame la
 #+end_src
 
 * Completion & Discoverability
-** vertico / savehist / orderless
+
+** =vertico= / =savehist= / =orderless=
 
 #+begin_src emacs-lisp
 (use-package vertico
@@ -1406,7 +1427,7 @@ To ensure predictable behavior for =(other-window)=, my preferred Emacs frame la
         completion-category-overrides '((file (styles partial-completion)))))
 #+end_src
 
-** consult
+** =consult=
 
 - =isearch-forward= (remapped) :: Local full text search with =consult-line=.
 - =C-c i i= :: Local file search with =consult-imenu= (or =consult-org-heading= / =consult-org-agenda= in Org).
@@ -1456,7 +1477,15 @@ To ensure predictable behavior for =(other-window)=, my preferred Emacs frame la
   (setopt xref-show-definitions-function #'consult-xref))
 #+end_src
 
-** embark
+** =wgrep=
+
+Note: Emacs 31 provides a built-in =grep-edit-mode=.
+
+#+begin_src emacs-lisp
+(use-package wgrep)
+#+end_src
+
+** =embark=
 
 #+begin_src emacs-lisp
 (use-package embark
@@ -1481,7 +1510,7 @@ To ensure predictable behavior for =(other-window)=, my preferred Emacs frame la
   :hook (embark-collect-mode-hook . consult-preview-at-point-mode))
 #+end_src
 
-** embark: Use which-key like menu prompt
+** =embark=: Use =which-key= Like Menu Prompt
 
 See https://github.com/oantolin/embark/wiki/Additional-Configuration#use-which-key-like-a-key-menu-prompt.
 
@@ -1523,7 +1552,7 @@ targets."
     (apply orig-func args)))
 #+end_src
 
-** marginalia
+** =marginalia=
 
 #+begin_src emacs-lisp
 (use-package marginalia
@@ -1532,7 +1561,7 @@ targets."
   (marginalia-mode))
 #+end_src
 
-** which-key
+** =which-key=
 
 [[https://github.com/justbur/emacs-which-key][which-key]] displays the key bindings following your currently entered incomplete command (a prefix). Note that [[https://www.reddit.com/r/emacs/comments/1dj4298/whichkey_now_included_in_emacs_30/][which-key is built into Emacs 30+]]!
 
@@ -1651,7 +1680,7 @@ When inside a terminal, =my/browse-url-at-point= handles HTTP links by copying t
 
 This is inspired by [[https://www.n16f.net/blog/controlling-link-opening-in-emacs/][Brain dump – Controlling link opening in Emacs]].
 
-** key-translation-map
+** =key-translation-map=
 
 Some default keybindings do not work in terminal. Use =key-translation-map= to make them available in terminal.
 
@@ -1662,7 +1691,7 @@ Some default keybindings do not work in terminal. Use =key-translation-map= to m
 
 Also see [[https://www.adithya.cc/posts/Consistent%20Emacs%20Key%20Bindings%20Across%20Terminals.html][Adithya Kumar - Consistent Emacs Key Bindings Across Terminals]].
 
-** xterm-paste advice region
+** Delete Active Region on =xterm-paste=
 
 #+begin_src emacs-lisp
 (define-advice xterm-paste
@@ -1678,15 +1707,15 @@ Also see [[https://www.adithya.cc/posts/Consistent%20Emacs%20Key%20Bindings%20Ac
   :init (xterm-mouse-mode +1))
 #+end_src
 
-** Changing the window vertical border in terminal
+** Window Vertical Border in Terminal
 
 #+begin_src emacs-lisp
 (set-display-table-slot standard-display-table 'vertical-border ?│)
 #+end_src
 
-** Update SSH_AUTH_SOCK from Tmux
+** Update =SSH_AUTH_SOCK= from Tmux
 
-#+begin_src elisp
+#+begin_src emacs-lisp
 ;; Use clipetty--get-tmux-ssh-tty
 (defun my/tmux-ssh-sock ()
   "Query tmux for its local SSH_AUTH_SOCK environment variable and return it.
@@ -1707,7 +1736,7 @@ Return nil if tmux is unable to locate the environment variable."
 (add-hook 'magit-credential-hook #'my/update-tmux-ssh-sock)
 #+end_src
 
-* Org-mode
+* Org Mode
 
 Using Emacs Org-Mode for note taking is not a solution for everyone. It comes with some drawbacks:
 - Configuration time required
@@ -1722,7 +1751,7 @@ Despite these, I prefer Emacs Org-Mode for its PKM capabilities :-)
 
 Also watch https://youtu.be/Bpmkeh4D98s?t=1204 which discusses the "Maximal" (tasks and notes in Emacs) and "Minimal" (tasks in Emacs, notes in other app) approach to Org mode.
 
-** org
+** =org=
 
 I started my #orgmode  journey with #orgroam  (2020-2022) and later #denote (2022-2023), mostly because of the preconception of using many small notes is the norm.
 
@@ -1768,9 +1797,9 @@ See [[https://whhone.com/posts/org-mode-task-management/][this blog post]] for m
           org-priority-lowest 68))
 #+end_src
 
-** org-attach - Attachment
+** =org-attach=: Attachment
 
-I use the built-in [[https://orgmode.org/manual/Attachments.html][~org-attach~]] for attachment and put all attachments under the same ~org-attach-id-dir~ by default. If necessary, use ~.dir-locals.el~ or the ~:DIR:~ property to customize ~org-attach-id-dir~.
+I use the built-in [[https://orgmode.org/manual/Attachments.html][=org-attach=]] for attachment and put all attachments under the same =org-attach-id-dir= by default. If necessary, use =.dir-locals.el= or the =:DIR:= property to customize =org-attach-id-dir=.
 
 #+begin_src emacs-lisp
 (use-package org-attach
@@ -1789,10 +1818,10 @@ I use the built-in [[https://orgmode.org/manual/Attachments.html][~org-attach~]]
 #+end_src
 
 Alternatives:
-- [[https://github.com/abo-abo/org-download][~org-download~]]
-- [[https://github.com/jcguu95/org-linker.el][~org-linker~]]
+- [[https://github.com/abo-abo/org-download][=org-download=]]
+- [[https://github.com/jcguu95/org-linker.el][=org-linker=]]
 
-** org-habit
+** =org-habit=
 
 [2025-01-19 Sun] I am experimenting =org-habit= with a small set (2) of habits.
 
@@ -1811,7 +1840,24 @@ Alternatives:
 Alternatives:
 - [[https://github.com/vberezhnev/better-org-habit.el][better-org-habit.el]] :: a gamified concepts and habit-tracking apps like Habitica.
 
-** org-sort
+** Clocking
+
+#+begin_src emacs-lisp
+(use-package org-clock
+  :ensure org
+  ;; Allows going to the clock entry from everywhere.
+  :bind ("C-c C-x C-j" . org-clock-goto)
+  :init
+  (setopt org-log-done 'time)
+  (setopt org-log-into-drawer t
+        ;; Separates org-clock log from the default "LOGBOOK".
+        org-clock-into-drawer "CLOCKING")
+  ;; Interstitial Journaling: add note to CLOCK entry after clocking out
+  ;; https://emacs.stackexchange.com/questions/37526/add-note-to-clock-entry-after-clocking-out
+  (setopt org-log-note-clock-out t))
+#+end_src
+
+** =org-sort=
 
 [2026-03-31 Tue] This function move the completed TODO items to the ends while keeping the relative order the same.
 
@@ -1906,7 +1952,7 @@ I always toggle narrowing to subtree in big org files. I bind =org-toggle-narrow
   (keymap-set org-mode-map "C-x n n" #'org-toggle-narrow-to-subtree))
 #+end_src
 
-** Reveal entry and children of the current org heading
+** Reveal Entry and Children of Current Org Heading
 
 #+begin_src emacs-lisp
 (defun my/org-reveal(&optional hide-other-headings)
@@ -1942,7 +1988,121 @@ I always toggle narrowing to subtree in big org files. I bind =org-toggle-narrow
 (advice-add 'consult-org-agenda :after #'my/org-reveal-keep-other)
 #+end_src
 
-** org-babel - literate programming
+** Blank Lines Before New Entry
+
+I prefer keeping a blank line before and after the heading. The elisp below ensure the "before" case.
+
+#+begin_src emacs-lisp
+(setopt org-blank-before-new-entry '((heading . t) (plain-list-item . nil)))
+#+end_src
+
+** Respect Content When Inserting Heading
+
+#+begin_src emacs-lisp
+(setopt org-insert-heading-respect-content t)
+#+end_src
+
+Also see https://www.n16f.net/blog/org-mode-headline-tips/.
+
+** Disallow =M-RET= to Split Lines
+
+#+begin_src emacs-lisp
+(with-eval-after-load "org"
+  (setopt org-M-RET-may-split-line '((default . nil))))
+#+end_src
+
+** Allow Alphabetical List
+
+This allows alphabetical list like:
+
+#+begin_src org :tangle no
+a) Monday
+b) Tuesday
+c) Wednesday
+#+end_src
+
+#+begin_src emacs-lisp
+(setopt org-list-allow-alphabetical t)
+#+end_src
+
+** =org-indent=
+
+#+begin_src emacs-lisp
+(use-package org-indent
+  :diminish org-indent-mode
+  :ensure org
+  ;; Enable the `org-indent-mode' by default.
+  :init (setopt org-startup-indented t))
+#+end_src
+
+** Startup Appearances
+
+I know there are packages to make Org Mode looks better, like =org-bullets= and =org-modern=. I am not using them. The =org-indent-mode= makes the layout nice and clear enough to me.
+
+#+begin_src emacs-lisp
+;; Set #+STARTUP: fold by default.
+(setopt org-startup-folded 'fold)
+#+end_src
+
+** Images
+
+#+begin_src emacs-lisp
+(with-eval-after-load "org"
+  ;; Whether to display the inline image at startup.
+  (setopt org-startup-with-inline-images nil)
+
+  ;; Redisplay the inline image after org babel execute.
+  ;; https://emacs.stackexchange.com/a/30539
+  (add-hook 'org-babel-after-execute-hook 'org-redisplay-inline-images)
+
+  ;; Display the image roughly match the org-tags-column.
+  ;;
+  ;; To customize the width, use "#+ATTR_ORG: :width <new_width>".
+  (setopt org-image-actual-width 600))
+#+end_src
+
+See https://orgmode.org/manual/Images.html for more details.
+
+** Inline LaTeX Fragment
+
+This snippet customize [[https://orgmode.org/manual/LaTeX-fragments.html][LaTeX Fragments]].
+
+- To toggle the preview, use =M-x org-latex-preview= or =C-c C-x C-l=.
+- To enable preview on startup for an org file, add =#+STARTUP: latexpreview= to the header.
+- To enable preview on startup globally, add =(setopt org-startup-with-latex-preview t)= to =init.el=.
+- To customize the preview, set =org-format-latex-options=.
+
+#+begin_src emacs-lisp
+(with-eval-after-load "org"
+  ;; To enable preview on startup globally
+  (setopt org-startup-with-latex-preview nil)
+
+  ;; Slightly increase the size of the Latex fragment previews.
+  (setopt org-format-latex-options (plist-put org-format-latex-options :scale 1.2)))
+
+;; Put the generated image to an absolute directory.
+;;
+;; A side effect is that all latex images from this shared directory
+;; might be copied during exporting.
+;; e.g., ox-hugo (https://github.com/kaushalmodi/ox-hugo/issues/723)
+;; (setopt org-preview-latex-image-directory
+;;       (expand-file-name "preview/ltximg/" user-emacs-directory))
+#+end_src
+
+Note that this requires installing Latex. For MacOS, install MacTex with =brew install --cask mactex=.
+
+** Pretty Entities
+
+It renders [[https://orgmode.org/worg/org-syntax.html#Entities_List][entities]] as UTF-8 by default. e.g. \pi, \Gamma, \sum.
+- Set =org-pretty-entities= to =t= to enable this feature globally
+- Use =M-x org-toggle-pretty-entities= to toggle this feature on demand.
+
+#+begin_src emacs-lisp
+;; 2023-10-13: I prefer using M-x org-toggle-pretty-entities instead.
+;; (setopt org-pretty-entities t)
+#+end_src
+
+** =org-babel=: Literate Programming
 
 https://orgmode.org/worg/org-contrib/babel/languages/index.html
 
@@ -1991,11 +2151,11 @@ https://orgmode.org/worg/org-contrib/babel/languages/index.html
 
 There are drawback of using literate programming (Org-Babel), discussed in this [[https://www.reddit.com/r/emacs/comments/1b2k0ol/dont_use_orgmode_in_emacs_config/][reddit post]]. For example, no auto-complete, LSP, and IDE style feature.
 
-** org-babel - Enable Emacs lisp lexical binding by default
+** =org-babel=: Enable Emacs Lisp Lexical Binding by Default
 
-To enable lexical binding in ~org-babel~, set the ~:lexical~ to ~t~ in the header
-- use ~#+begin_src emacs-lisp :lexical t~ for a single ~begin_src~ block, or
-- add ~'(:lexical . "yes")~ to the default header args for all src blocks, like what I do below.
+To enable lexical binding in =org-babel=, set the =:lexical= to =t= in the header
+- use =#+begin_src emacs-lisp :lexical t= for a single =begin_src= block, or
+- add ='(:lexical . "yes")= to the default header args for all src blocks, like what I do below.
 
 #+begin_src emacs-lisp
 (with-eval-after-load "ob"
@@ -2012,26 +2172,6 @@ To verify whether lexical binding is enabled or not for org babel, evaluate this
 | Emacs 29 | =closure (t) nil= | =(lambda nil)=     |
 | Emacs 30 | =#[nil (nil) t]=  | =#[nil (nil) nil]= |
 
-** Tip: Org Edit Special
-
-To enable company mode for Org Babel code, use =org-edit-special= (=C-c '=) to enter the org-edit-src-code mode.
-
-** Blank lines before new entry
-
-I prefer keeping a blank line before and after the heading. The elisp below ensure the "before" case.
-
-#+begin_src emacs-lisp
-(setopt org-blank-before-new-entry '((heading . t) (plain-list-item . nil)))
-#+end_src
-
-** Respect content when inserting heading
-
-#+begin_src emacs-lisp
-(setopt org-insert-heading-respect-content t)
-#+end_src
-
-Also see https://www.n16f.net/blog/org-mode-headline-tips/.
-
 ** Auto Tangle
 
 I do not use =(add-hook #'org-mode #'org-auto-tangle-mode)= because it enables the "auto-tangle" minor mode for too many files.
@@ -2045,118 +2185,20 @@ Instead, I enables this minor mode only when needed:
   :config (setopt org-auto-tangle-default t))
 #+end_src
 
-** Disallow M-RET to split lines
+** Tip: Org Edit Special
+
+To enable company mode for Org Babel code, use =org-edit-special= (=C-c '=) to enter the org-edit-src-code mode.
+
+** =org-export=
 
 #+begin_src emacs-lisp
-(with-eval-after-load "org"
-  (setopt org-M-RET-may-split-line '((default . nil))))
+;; Do not export with TOC, e.g., with org-md-export-as-markdown, org-ascii-export-as-ascii
+; (setopt org-export-with-toc nil)
+; (setopt org-html-validation-link nil)
+; (setopt org-export-with-section-numbers nil)
 #+end_src
 
-** Clocking
-
-#+begin_src emacs-lisp
-(use-package org-clock
-  :ensure org
-  ;; Allows going to the clock entry from everywhere.
-  :bind ("C-c C-x C-j" . org-clock-goto)
-  :init
-  (setopt org-log-done 'time)
-  (setopt org-log-into-drawer t
-        ;; Separates org-clock log from the default "LOGBOOK".
-        org-clock-into-drawer "CLOCKING")
-  ;; Interstitial Journaling: add note to CLOCK entry after clocking out
-  ;; https://emacs.stackexchange.com/questions/37526/add-note-to-clock-entry-after-clocking-out
-  (setopt org-log-note-clock-out t))
-#+end_src
-
-** org-indent
-
-#+begin_src emacs-lisp
-(use-package org-indent
-  :diminish org-indent-mode
-  :ensure org
-  ;; Enable the `org-indent-mode' by default.
-  :init (setopt org-startup-indented t))
-#+end_src
-
-** Startup Appearances
-
-I know there are packages to make Org Mode looks better, like =org-bullets= and =org-modern=. I am not using them. The =org-indent-mode= makes the layout nice and clear enough to me.
-
-#+begin_src emacs-lisp
-;; Set #+STARTUP: fold by default.
-(setopt org-startup-folded 'fold)
-#+end_src
-
-** Images
-
-#+begin_src emacs-lisp
-(with-eval-after-load "org"
-  ;; Whether to display the inline image at startup.
-  (setopt org-startup-with-inline-images nil)
-
-  ;; Redisplay the inline image after org babel execute.
-  ;; https://emacs.stackexchange.com/a/30539
-  (add-hook 'org-babel-after-execute-hook 'org-redisplay-inline-images)
-
-  ;; Display the image roughly match the org-tags-column.
-  ;;
-  ;; To customize the width, use "#+ATTR_ORG: :width <new_width>".
-  (setopt org-image-actual-width 600))
-#+end_src
-
-See https://orgmode.org/manual/Images.html for more details.
-
-** Inline Latex Fragment
-
-This snippet customize [[https://orgmode.org/manual/LaTeX-fragments.html][LaTeX Fragments]].
-
-- To toggle the preview, use =M-x org-latex-preview= or =C-c C-x C-l=.
-- To enable preview on startup for an org file, add =#+STARTUP: latexpreview= to the header.
-- To enable preview on startup globally, add =(setopt org-startup-with-latex-preview t)= to =init.el=.
-- To customize the preview, set =org-format-latex-options=.
-
-#+begin_src emacs-lisp
-(with-eval-after-load "org"
-  ;; To enable preview on startup globally
-  (setopt org-startup-with-latex-preview nil)
-
-  ;; Slightly increase the size of the Latex fragment previews.
-  (setopt org-format-latex-options (plist-put org-format-latex-options :scale 1.2)))
-
-;; Put the generated image to an absolute directory.
-;;
-;; A side effect is that all latex images from this shared directory
-;; might be copied during exporting.
-;; e.g., ox-hugo (https://github.com/kaushalmodi/ox-hugo/issues/723)
-;; (setopt org-preview-latex-image-directory
-;;       (expand-file-name "preview/ltximg/" user-emacs-directory))
-#+end_src
-
-Note that this requires installing Latex. For MacOS, install MacTex with =brew install --cask mactex=.
-
-** Pretty Entities
-
-It renders [[https://orgmode.org/worg/org-syntax.html#Entities_List][entities]] as UTF-8 by default. e.g. \pi, \Gamma, \sum.
-- Set =org-pretty-entities= to =t= to enable this feature globally
-- Use =M-x org-toggle-pretty-entities= to toggle this feature on demand.
-
-#+begin_src emacs-lisp
-;; 2023-10-13: I prefer using M-x org-toggle-pretty-entities instead.
-;; (setopt org-pretty-entities t)
-#+end_src
-
-** Disable Org Cache
-
-When org element cache is broken for me (causing =org-export= to run forever),
-- I run =org-element-cache-reset=, or
-- I disable the cache. However, it can slow down heavy org operations, like org agenda, by quite a lot.
-
-#+begin_src emacs-lisp
-;; (setopt org-element-use-cache nil)
-#+end_src
-
-** ox-hugo - Blogging
+** =ox-hugo=: Blogging
 
 [[https://whhone.com][My blog]] is created using Hugo and ox-hugo. It generates better markdown than what you would get using =org-md-export=!
 
@@ -2174,30 +2216,7 @@ It works well out-of-the-box. However, extra configuration is required to embed 
 Related blog posts:
 - [[https://weblog.masukomi.org/2024/07/19/using-org-mode-with-hugo/][Using Org Mode With Hugo]] ([[https://www.reddit.com/r/emacs/comments/1e7ach0/tips_advice_on_using_oxhugo_to_blog_with_orgmode/][reddit]])
 
-** org-export
-
-#+begin_src emacs-lisp
-;; Do not export with TOC, e.g., with org-md-export-as-markdown, org-ascii-export-as-ascii
-; (setopt org-export-with-toc nil)
-; (setopt org-html-validation-link nil)
-; (setopt org-export-with-section-numbers nil)
-#+end_src
-
-** Allow Alphabetical List
-
-This allows alphabetical list like:
-
-#+begin_src org :tangle no
-a) Monday
-b) Tuesday
-c) Wednesday
-#+end_src
-
-#+begin_src emacs-lisp
-(setopt org-list-allow-alphabetical t)
-#+end_src
-
-** org-drill - Spaced Repetition
+** =org-drill=: Spaced Repetition
 
 I use [[https://orgmode.org/worg/org-contrib/org-drill.html][org-drill]] to enhance my learning, like vocabulary, reading notes, concepts, etc.
 
@@ -2254,13 +2273,13 @@ I use [[https://orgmode.org/worg/org-contrib/org-drill.html][org-drill]] to enha
 
 I used Anki before embracing Emacs and Org Mode. Anki gave me access on mobile but I have to sync my data to its server. I migrated to org-drill for a more coherent Emacs workflow. To be fair, it gives me access over ssh :-p.
 
-** org-cliplink
+** =org-cliplink=
 
 #+begin_src emacs-lisp
 (use-package org-cliplink)
 #+end_src
 
-** org-present
+** =org-present=
 
 Using org-mode for presentation.
 
@@ -2269,6 +2288,16 @@ Using org-mode for presentation.
 #+end_src
 
 See https://systemcrafters.net/emacs-tips/presentations-with-org-present/.
+
+** Disable Org Cache
+
+When org element cache is broken for me (causing =org-export= to run forever),
+- I run =org-element-cache-reset=, or
+- I disable the cache. However, it can slow down heavy org operations, like org agenda, by quite a lot.
+
+#+begin_src emacs-lisp
+;; (setopt org-element-use-cache nil)
+#+end_src
 
 * Reading
 
@@ -2313,6 +2342,15 @@ Reading ebooks within Emacs allows me to reuse the Emacs workflow, such as captu
   (keymap-unset nov-mode-map "<end>"))
 #+end_src
 
+** HTML Rendering
+
+#+begin_src emacs-lisp
+(use-package shr
+  :config
+  (setopt shr-max-width 80)
+  (setopt shr-use-colors nil))
+#+end_src
+
 * Writing
 
 ** Spell Checking with =flyspell-correct-wrapper=
@@ -2352,7 +2390,9 @@ Chris has a [[https://chrismaiorana.com/personal-ispell-dictionary/][blog post]]
       (expand-file-name ".personal-dictionary.pws" user-emacs-directory))
 #+end_src
 
-* Auth Source
+* Secrets & Security
+
+** Auth Source
 
 I use =auth-source= to manage secrets, mainly for api keys.
 
@@ -2370,7 +2410,7 @@ Note that auth-sources also support =pass=, the unix password manager, it works 
   (auth-source-pass-enable))
 #+end_src
 
-* EPG (EasyPG)
+** EPG (EasyPG)
 
 I was using https://elpa.gnu.org/packages/pinentry.html with
 =allow-emacs-pinentry= but it is out-dated and left unhandled corner cases.
@@ -2412,7 +2452,7 @@ first before magit commit.
     (my/gpg-unlock)))
 #+end_src
 
-** Encryption Recipient
+*** Encryption Recipient
 
 https://www.gnu.org/software/emacs/manual/html_node/epa/Encrypting_002fdecrypting-gpg-files.html
 
@@ -2427,7 +2467,7 @@ To set the default encryption recipients, set =epa-file-encrypt-to= variable wit
 (setopt epa-file-select-keys 'silent)
 #+end_src
 
-* Pass
+** Pass
 
 #+begin_src emacs-lisp
 (use-package pass)
@@ -2435,13 +2475,13 @@ To set the default encryption recipients, set =epa-file-encrypt-to= variable wit
 
 * Version Control
 
-** magit
+** =magit=
 
 There are multiple key-binding to trigger magit:
-- ~C-x g~ :: magit-status
-- ~C-c g~ :: magit-dispatch
-- ~C-c f~ :: magit-file-dispatch
-- ~C-x p m~ :: The keybinding from project.el.
+- =C-x g= :: magit-status
+- =C-c g= :: magit-dispatch
+- =C-c f= :: magit-file-dispatch
+- =C-x p m= :: The keybinding from project.el.
 
 Other useful functions:
 - =magit-log-*= :: shows the git log, e.g., =magit-log-current=, =magit-log-buffer-file=.
@@ -2479,7 +2519,7 @@ Other useful functions:
                '(magit-project-status "Magit") t))
 #+end_src
 
-** vc
+** =vc=
 
 #+begin_src emacs-lisp
 (use-package vc
@@ -2488,7 +2528,7 @@ Other useful functions:
   (setopt vc-follow-symlinks t))
 #+end_src
 
-** vc-hg
+** =vc-hg=
 
 #+begin_src emacs-lisp
 (use-package vc-hg
@@ -2499,7 +2539,7 @@ Other useful functions:
   (when (executable-find "chg") (setopt vc-hg-program "chg")))
 #+end_src
 
-** Diff Highlight with ~diff-hl~
+** Diff Highlight with =diff-hl=
 
 #+begin_src emacs-lisp
 (use-package diff-hl
@@ -2538,7 +2578,7 @@ Other useful functions:
     (add-hook 'magit-post-refresh-hook #'diff-hl-magit-post-refresh)))
 #+end_src
 
-** ediff
+** =ediff=
 :PROPERTIES:
 :ID:       f6960cb6-92eb-451b-86aa-a1e21eae8503
 :END:
@@ -2567,9 +2607,9 @@ Use cases:
 
 * Project Management
 
-Note: Run ~project-forget-zombie-projects~ to remove deleted project directories.
+Note: Run =project-forget-zombie-projects= to remove deleted project directories.
 
-~project-prefix-map~ is bind to ~C-x p~ by default. (it seems no way to change it)
+=project-prefix-map= is bind to =C-x p= by default. (it seems no way to change it)
 
 #+begin_src emacs-lisp
 (use-package project
@@ -2581,9 +2621,9 @@ Note: Run ~project-forget-zombie-projects~ to remove deleted project directories
   (add-hook 'kill-emacs-hook #'project-forget-zombie-projects))
 #+end_src
 
-** Find File in All Known Project
+** Find File in All Known Projects
 
-I particularly love the handy ~projectile~ function ~projectile-find-file-in-known-project~ and adding that function to ~project.el~ below.
+I particularly love the handy =projectile= function =projectile-find-file-in-known-project= and adding that function to =project.el= below.
 
 #+begin_src emacs-lisp
 (defvar my/known-project-roots nil
@@ -2641,6 +2681,7 @@ I particularly love the handy ~projectile~ function ~projectile-find-file-in-kno
 #+end_src
 
 * Programming
+
 ** Compilation
 
 #+begin_src emacs-lisp
@@ -2702,52 +2743,39 @@ By default, =TAB= maps to =xref-quit-and-goto-xref=. I don't like losing the xre
   :config (keymap-set xref--xref-buffer-mode-map "TAB" #'xref-goto-xref))
 #+end_src
 
-** Python
+** Make Script Files Executable Automatically
 
-Python runs in Emacs out of the box: =M-x run-python=.
+Make script files (with shebang like =#!/bin/bash=, =#!/bin/sh=) executable automatically. See [[https://emacsredux.com/blog/2021/09/29/make-script-files-executable-automatically/][this blog post]] from Emacs Redux.
 
 #+begin_src emacs-lisp
-(use-package python
+(add-hook 'after-save-hook
+          'executable-make-buffer-file-executable-if-script-p)
+#+end_src
+
+** Arduino Mode
+
+#+begin_src emacs-lisp
+(use-package arduino-mode)
+#+end_src
+
+** Bazel Mode
+
+For syntax highlighting in org source block =bazel-starlark=.
+
+#+begin_src emacs-lisp
+(use-package bazel
+  :mode ("\\.bazelrc\\'" . bazelrc-mode))
+#+end_src
+
+** Caddyfile Mode
+
+#+begin_src emacs-lisp
+(use-package caddyfile-mode
+  :mode (("Caddyfile\\'" . caddyfile-mode))
   :config
-  (setopt python-indent-guess-indent-offset nil)
-  (setopt python-indent-offset 4))
-#+end_src
-
-Use =uv-mode= to activate the uv's venv. The alternative is =uv run emacs= but this requires starting a new Emacs.
-
-#+begin_src emacs-lisp
-(use-package uv-mode
-  :hook (python-mode-hook . uv-mode-auto-activate-hook)
-  :config
-  (keymap-unset uv-mode-map "C-c C-s") ; uv-mode-set. It breaks org-schedule
-  (keymap-unset uv-mode-map "C-c C-u"))
-#+end_src
-
-** Go Mode
-
-#+begin_src emacs-lisp
-(use-package go-mode)
-#+end_src
-
-** Kotlin Mode
-
-#+begin_src emacs-lisp
-(use-package kotlin-mode
-  :pin melpa
-  :config
-  ;; To run it in terminal: `kotlinc -Xrepl`.
-  (setopt kotlin-args-repl '("-Xrepl"))
-
-  ;; (setopt kotlin-tab-width 2)
-  ;; (setopt kotlin-mode-parenthesized-expression-offset 2)
-  )
-#+end_src
-
-** Groovy Mode (Java / Gradle)
-
-#+begin_src emacs-lisp
-;; For gradle config files
-(use-package groovy-mode)
+  (defun my/caddyfile-mode-style ()
+    (setopt tab-width 2))
+  (add-hook 'caddyfile-mode-hook #'my/caddyfile-mode-style))
 #+end_src
 
 ** CC Mode
@@ -2771,39 +2799,17 @@ Show symbol list when opening a binary file in Emacs.
   :magic ("ELF" . elf-mode))
 #+end_src
 
-** Web Mode
-
-https://web-mode.org/ is an autonomous major-mode for editing *web templates*.
+** Go Mode
 
 #+begin_src emacs-lisp
-(use-package web-mode
-  :mode ("\\.html\\'" . web-mode)
-  :config
-  ;; TODO: Use .dir.local because not all .html are go template
-  (setopt web-mode-engines-alist
-        '(("go" . "\\.html\\'"))))
+(use-package go-mode)
 #+end_src
 
-** Swift Mode
+** Groovy Mode (Java / Gradle)
 
 #+begin_src emacs-lisp
-(use-package swift-mode)
-#+end_src
-
-** Rust Mode
-
-#+begin_src emacs-lisp
-(use-package rustic
-  :config
-  (setopt rustic-lsp-client 'eglot)
-  (setopt rustic-format-on-save nil))
-#+end_src
-
-** Jinja2 Mode
-
-#+begin_src emacs-lisp
-(use-package jinja2-mode
-  :mode ((".jinja\\'" . jinja2-mode)))
+;; For gradle config files
+(use-package groovy-mode)
 #+end_src
 
 ** JavaScript Mode
@@ -2816,10 +2822,25 @@ https://web-mode.org/ is an autonomous major-mode for editing *web templates*.
   (setopt js-indent-level 2))
 #+end_src
 
-** YAML Mode
+** Jinja2 Mode
 
 #+begin_src emacs-lisp
-(use-package yaml-mode)
+(use-package jinja2-mode
+  :mode ((".jinja\\'" . jinja2-mode)))
+#+end_src
+
+** Kotlin Mode
+
+#+begin_src emacs-lisp
+(use-package kotlin-mode
+  :pin melpa
+  :config
+  ;; To run it in terminal: `kotlinc -Xrepl`.
+  (setopt kotlin-args-repl '("-Xrepl"))
+
+  ;; (setopt kotlin-tab-width 2)
+  ;; (setopt kotlin-mode-parenthesized-expression-offset 2)
+  )
 #+end_src
 
 ** Markdown Mode
@@ -2847,37 +2868,11 @@ https://web-mode.org/ is an autonomous major-mode for editing *web templates*.
   :hook ((markdown-mode-hook markdown-ts-mode-hook) . markdown-indent-mode))
 #+end_src
 
-** Caddyfile Mode
-
-#+begin_src emacs-lisp
-(use-package caddyfile-mode
-  :mode (("Caddyfile\\'" . caddyfile-mode))
-  :config
-  (defun my/caddyfile-mode-style ()
-    (setopt tab-width 2))
-  (add-hook 'caddyfile-mode-hook #'my/caddyfile-mode-style))
-#+end_src
-
-** Systemd Mode
-
-#+begin_src emacs-lisp
-(use-package systemd)
-#+end_src
-
 ** Nix Mode
 
 #+begin_src emacs-lisp
 (use-package nix-mode)
 (use-package nixos-options)
-#+end_src
-
-** Bazel Mode
-
-For syntax highlighting in org source block =bazel-starlark=.
-
-#+begin_src emacs-lisp
-(use-package bazel
-  :mode ("\\.bazelrc\\'" . bazelrc-mode))
 #+end_src
 
 ** Protobuf Mode
@@ -2886,10 +2881,58 @@ For syntax highlighting in org source block =bazel-starlark=.
 (use-package protobuf-mode)
 #+end_src
 
+** Python
+
+Python runs in Emacs out of the box: =M-x run-python=.
+
+#+begin_src emacs-lisp
+(use-package python
+  :config
+  (setopt python-indent-guess-indent-offset nil)
+  (setopt python-indent-offset 4))
+#+end_src
+
+Use =uv-mode= to activate the uv's venv. The alternative is =uv run emacs= but this requires starting a new Emacs.
+
+#+begin_src emacs-lisp
+(use-package uv-mode
+  :hook (python-mode-hook . uv-mode-auto-activate-hook)
+  :config
+  (keymap-unset uv-mode-map "C-c C-s") ; uv-mode-set. It breaks org-schedule
+  (keymap-unset uv-mode-map "C-c C-u"))
+#+end_src
+
+** Rust Mode
+
+#+begin_src emacs-lisp
+(use-package rustic
+  :config
+  (setopt rustic-lsp-client 'eglot)
+  (setopt rustic-format-on-save nil))
+#+end_src
+
 ** SSH Config Mode
 
 #+begin_src emacs-lisp
 (use-package ssh-config-mode)
+#+end_src
+
+** Swift Mode
+
+#+begin_src emacs-lisp
+(use-package swift-mode)
+#+end_src
+
+** Systemd Mode
+
+#+begin_src emacs-lisp
+(use-package systemd)
+#+end_src
+
+** Terraform Mode
+
+#+begin_src emacs-lisp
+(use-package terraform-mode)
 #+end_src
 
 ** Tmux Mode
@@ -2898,25 +2941,23 @@ For syntax highlighting in org source block =bazel-starlark=.
 (use-package tmux-mode)
 #+end_src
 
-** arduino-mode
+** Web Mode
+
+https://web-mode.org/ is an autonomous major-mode for editing *web templates*.
 
 #+begin_src emacs-lisp
-(use-package arduino-mode)
+(use-package web-mode
+  :mode ("\\.html\\'" . web-mode)
+  :config
+  ;; TODO: Use .dir.local because not all .html are go template
+  (setopt web-mode-engines-alist
+        '(("go" . "\\.html\\'"))))
 #+end_src
 
-** terraform-mode
+** YAML Mode
 
 #+begin_src emacs-lisp
-(use-package terraform-mode)
-#+end_src
-
-** Make Script Files Executable Automatically
-
-Make script files (with shebang like ~#!/bin/bash~, ~#!/bin/sh~) executable automatically. See [[https://emacsredux.com/blog/2021/09/29/make-script-files-executable-automatically/][this blog post]] from Emacs Redux.
-
-#+begin_src emacs-lisp
-(add-hook 'after-save-hook
-          'executable-make-buffer-file-executable-if-script-p)
+(use-package yaml-mode)
 #+end_src
 
 * Competitive Programming
@@ -3093,6 +3134,7 @@ from the chat history, such as tool output and certain metadata.
 #+end_src
 
 * Tramp
+
 ** SSH Control Master Options
 
 Update the =tramp-ssh-controlmaster-options= to match my =.ssh/config= so that it can reuse the existing SSH connection, if there is one.
@@ -3115,13 +3157,13 @@ Tramp: Encoding local file ‘/tmp/tramp.JniPQo.org’ using ‘base64-encode-re
 Tramp: Decoding remote file ‘/ssh:<user>@<host>:/path/to/test.org’ using ‘base64 -d -
 #+end_example
 
-Set ~tramp-verbose~ to ~2~ or lower to avoid showing the "connection to remote hosts" level message in minibuffer.
+Set =tramp-verbose= to =2= or lower to avoid showing the "connection to remote hosts" level message in minibuffer.
 
 #+begin_src emacs-lisp
 (setopt tramp-verbose 2)
 #+end_src
 
-** Edit File with sudo
+** Edit File with =sudo=
 
 #+begin_src emacs-lisp
 (defun my/sudo-find-file (file-name)
@@ -3138,7 +3180,65 @@ Set ~tramp-verbose~ to ~2~ or lower to avoid showing the "connection to remote h
 (setopt tramp-allow-unsafe-temporary-files t)
 #+end_src
 
-* Guix
+* Shells & System Tools
+
+** =term=
+
+#+begin_src emacs-lisp
+(use-package term
+  :config
+  ;; Use line mode by default.
+  (define-advice ansi-term
+      (:after (&rest args) line-mode)
+    (term-line-mode))
+  (define-advice term
+      (:after (&rest args) line-mode)
+    (term-line-mode))
+
+  (define-advice term-handle-exit
+      (:after (&rest args) kill-buffer)
+    (kill-buffer (current-buffer))))
+#+end_src
+
+** =eshell=
+
+#+begin_src emacs-lisp
+(use-package eshell
+  :bind ("C-c t" . eshell)
+  :config
+  ;; Pre-calculate the static "user @host" part once.
+  ;; This string is then "captured" by the lambda below.
+  (let ((user-host-prefix (concat
+                           (propertize (user-login-name) 'face 'eshell-ls-missing)
+                           (propertize (format " @%s" (system-name))
+                                       'face '(:weight bold :inherit eshell-prompt)))))
+    (setopt eshell-prompt-function
+          (lambda ()
+            (concat
+             "\n"
+             user-host-prefix  ; Use the pre-calculated string
+             (propertize (format " %s" (abbreviate-file-name (eshell/pwd)))
+                         'face 'eshell-ls-directory)
+             (unless (eshell-exit-success-p)
+               (propertize (format " [%d]" eshell-last-command-status) 'face 'error))
+             "\n> "))))
+
+  ;; Important: match the actual prompt character so Eshell knows where input begins.
+  (setopt eshell-prompt-regexp "^> "))
+#+end_src
+
+** Proced
+
+#+begin_src emacs-lisp
+(use-package proced
+  :config
+  (setopt proced-enable-color-flag t)
+  (setopt proced-auto-update-flag 'visible))
+#+end_src
+
+* Platform-Specific
+
+** GNU Guix
 
 ;; TODO: review Guix, NixOS, nix-darwin, and MacOS paths in a separate iteration.
 
@@ -3151,7 +3251,7 @@ Set ~tramp-verbose~ to ~2~ or lower to avoid showing the "connection to remote h
   (use-package geiser-guile))
 #+end_src
 
-* macOS
+** macOS
 
 #+begin_src emacs-lisp
 (when (eq system-type 'darwin)
@@ -3193,7 +3293,7 @@ Set ~tramp-verbose~ to ~2~ or lower to avoid showing the "connection to remote h
 
 See https://github.com/DogLooksGood/emacs-rime for the setup instruction.
 
-Use ~C-\ (toggle-input-method)~ to toggle the input method. Run ~M-x rime-open-configuration~ to open the ~default.custom.yaml~ under ~rime-user-data-dir~.
+Use =C-\ (toggle-input-method)= to toggle the input method. Run =M-x rime-open-configuration= to open the =default.custom.yaml= under =rime-user-data-dir=.
 
 #+begin_src emacs-lisp
 (use-package rime
@@ -3275,95 +3375,6 @@ Emacs 28 adds better word wrap / line break support for CJK.
 
 #+begin_src emacs-lisp
 (setopt word-wrap-by-category t)
-#+end_src
-
-* term
-
-#+begin_src emacs-lisp
-(use-package term
-  :config
-  ;; Use line mode by default.
-  (define-advice ansi-term
-      (:after (&rest args) line-mode)
-    (term-line-mode))
-  (define-advice term
-      (:after (&rest args) line-mode)
-    (term-line-mode))
-
-  (define-advice term-handle-exit
-      (:after (&rest args) kill-buffer)
-    (kill-buffer (current-buffer))))
-#+end_src
-
-* eshell
-
-#+begin_src emacs-lisp
-(use-package eshell
-  :bind ("C-c t" . eshell)
-  :config
-  ;; Pre-calculate the static "user @host" part once.
-  ;; This string is then "captured" by the lambda below.
-  (let ((user-host-prefix (concat
-                           (propertize (user-login-name) 'face 'eshell-ls-missing)
-                           (propertize (format " @%s" (system-name))
-                                       'face '(:weight bold :inherit eshell-prompt)))))
-    (setopt eshell-prompt-function
-          (lambda ()
-            (concat
-             "\n"
-             user-host-prefix  ; Use the pre-calculated string
-             (propertize (format " %s" (abbreviate-file-name (eshell/pwd)))
-                         'face 'eshell-ls-directory)
-             (unless (eshell-exit-success-p)
-               (propertize (format " [%d]" eshell-last-command-status) 'face 'error))
-             "\n> "))))
-
-  ;; Important: match the actual prompt character so Eshell knows where input begins.
-  (setopt eshell-prompt-regexp "^> "))
-#+end_src
-
-* Proced
-
-#+begin_src emacs-lisp
-(use-package proced
-  :config
-  (setopt proced-enable-color-flag t)
-  (setopt proced-auto-update-flag 'visible))
-#+end_src
-
-* exec-path-from shell
-
-#+begin_src emacs-lisp
-(use-package exec-path-from-shell
-  :demand t
-  :config
-  (exec-path-from-shell-initialize))
-#+end_src
-
-* HTML Rendering
-
-#+begin_src emacs-lisp
-(use-package shr
-  :config
-  (setopt shr-max-width 80)
-  (setopt shr-use-colors nil))
-#+end_src
-
-* Ask Before Exit
-
-#+begin_src emacs-lisp
-;; Use shorter "y" or "n" to confirm killing emacs.
-(setopt confirm-kill-emacs 'y-or-n-p)
-
-;; When using `emacsclient`, confirm before closing the client frame.
-(define-advice server-save-buffers-kill-terminal
-    (:before (&rest _args) warn-before-killing)
-  "Ask whether you really want to `server-save-buffers-kill-terminal'."
-  (unless (y-or-n-p "Close the client frame?")
-    (user-error "Aborted")))
-
-;; Don't pop up UI dialogs when prompting
-(setopt use-dialog-box nil)
 #+end_src
 
 * Emacs 31                                                         :noexport:

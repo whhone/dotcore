@@ -64,6 +64,37 @@
   :diminish
   :init (gcmh-mode 1))
 
+(use-package exec-path-from-shell
+  :demand t
+  :config
+  (exec-path-from-shell-initialize))
+
+(setopt inhibit-startup-screen t)
+(setopt initial-scratch-message ";; scratch buffer\n\n")
+
+(add-hook 'emacs-startup-hook
+          (lambda ()
+            (when (and (not (buffer-file-name))
+                       (not (derived-mode-p 'dired-mode))
+                       (project-current))
+              (dired default-directory))))
+
+;; (setopt initial-scratch-message ";; Run M-x lisp-interaction-mode for Lisp programming.\n\n")
+;; (setopt initial-major-mode 'fundamental-mode)
+
+;; Use shorter "y" or "n" to confirm killing emacs.
+(setopt confirm-kill-emacs 'y-or-n-p)
+
+;; When using `emacsclient`, confirm before closing the client frame.
+(define-advice server-save-buffers-kill-terminal
+    (:before (&rest _args) warn-before-killing)
+  "Ask whether you really want to `server-save-buffers-kill-terminal'."
+  (unless (y-or-n-p "Close the client frame?")
+    (user-error "Aborted")))
+
+;; Don't pop up UI dialogs when prompting
+(setopt use-dialog-box nil)
+
 (use-package package
   :config
   (add-to-list 'package-archives '("melpa" . "https://melpa.org/packages/") t)
@@ -103,7 +134,7 @@
 ;; precedence over minor and major mode maps.
 (advice-add 'keymap-global-set :after #'my/minor-mode-advice)
 
-;; Disabe some Emacs's default keybindings.
+;; Disable some Emacs's default keybindings.
 (dolist (key '(; "C-v"    ; scroll-up-command    (Chrome OS: Launcher + <up>)
                ; "M-v"    ; scroll-down-command  (Chrome OS: Launcher + <down>)
                ; "C-n"    ; next-line            (Chrome OS: <down>)
@@ -115,7 +146,7 @@
                ; "C-o"    ; open-line
                ; "C-x C-o" ; delete-blank-lines
                ; "M-l"    ; downcase-word
-               ; "M-u"    ; upcase-wrod
+               ; "M-u"    ; upcase-word
                ; "C-t"    ; switch-char
                ; "C-j"    ; electric-newline-and-maybe-indent
                ; "M-j"    ; default-indent-new-line
@@ -156,20 +187,6 @@
 (use-package paren
   :init (setopt show-paren-delay 0.0))
 
-(use-package editorconfig
-  :init
-  (editorconfig-mode 1))
-
-(use-package imenu
-  :custom
-  (imenu-auto-rescan t))
-
-(use-package view
-  :custom
-  (view-read-only t))
-
-(setopt scroll-error-top-bottom t)
-
 (use-package emacs
   :diminish visual-line-mode
   :hook ((text-mode-hook help-mode-hook diff-mode-hook) . visual-line-mode))
@@ -182,6 +199,89 @@
   (setq-local show-trailing-whitespace t))
 
 (add-hook 'find-file-hook #'my/show-trailing-whitespace)
+
+(use-package editorconfig
+  :init
+  (editorconfig-mode 1))
+
+(use-package imenu
+  :custom
+  (imenu-auto-rescan t))
+
+(use-package view
+  :custom
+  (view-read-only t))
+
+(setopt indent-tabs-mode nil)
+
+;; In case tab is used for indentation, use 2 as the width.
+(setopt tab-width 2)
+
+(setopt sentence-end-double-space nil)
+
+(use-package delsel
+  :init (delete-selection-mode +1))
+
+;; Mouse middle-click yanks where the point is, not where the mouse is.
+(setopt mouse-yank-at-point t)
+
+(setopt scroll-error-top-bottom t)
+
+;; Scroll just enough text to bring point into view and never centers point.
+(setopt scroll-conservatively 101)
+
+;; Update the scroll amount with meta, from window height to 5.
+
+(use-package mwheel
+  :ensure emacs
+  :demand
+  :config
+  (setcdr (assoc '(meta) mouse-wheel-scroll-amount) 5))
+
+;; Use M-p, M-n to "scroll" (actually, move lines).
+(defun my/next-line () (interactive) (next-line 10))
+(defun my/previous-line () (interactive) (previous-line 10))
+
+(keymap-global-set "M-p" #'my/previous-line)
+(keymap-global-set "M-n" #'my/next-line)
+;; (keymap-global-set "<prior>" #'my/previous-line)
+;; (keymap-global-set "<next>" #'my/next-line)
+
+;; move line up
+(defun my/move-line-up ()
+  (interactive)
+  (when (> (line-number-at-pos) 1)
+    (transpose-lines 1)
+    (previous-line 2)))
+
+;; move line down
+(defun my/move-line-down ()
+  (interactive)
+  (when (< (line-number-at-pos) (count-lines (point-min) (point-max)))
+    (next-line 1)
+    (transpose-lines 1)
+    (previous-line 1)))
+
+(keymap-global-set "M-S-<up>" #'my/move-line-up)
+(keymap-global-set "M-S-<down>" #'my/move-line-down)
+
+(setopt kill-whole-line t)
+
+(setopt kill-do-not-save-duplicates t)
+
+(use-package whole-line-or-region
+  :diminish whole-line-or-region-local-mode
+  :init (whole-line-or-region-global-mode))
+
+(define-advice comment-line
+    (:around (orig-func &rest args) with-save-excursion)
+  "`comment-line' without forwarding 1 line."
+  (save-excursion (apply orig-func args)))
+
+(define-advice replace-string
+    (:around (orig-fun &rest args) with-case-fold-search-nil)
+  (let ((case-fold-search nil))
+    (apply orig-fun args)))
 
 (defvar my/save-buffer-with-thread nil
   "If non-nil, execute save-buffer with thread so it does not block the UI.
@@ -299,70 +399,6 @@ Disabled by default (nil).")
 ;; Back up files even covered by version control.
 (setopt vc-make-backup-files t)
 
-(use-package delsel
-  :init (delete-selection-mode +1))
-
-;; Mouse middle-click yanks where the point is, not where the mouse is.
-(setopt mouse-yank-at-point t)
-
-;; Scroll just enough text to bring point into view and never centers point.
-(setopt scroll-conservatively 101)
-
-;; Update the scroll amount with meta, from window height to 5.
-
-(use-package mwheel
-  :ensure emacs
-  :demand
-  :config
-  (setcdr (assoc '(meta) mouse-wheel-scroll-amount) 5))
-
-;; Use M-p, M-n to "scroll" (actually, move lines).
-(defun my/next-line () (interactive) (next-line 10))
-(defun my/previous-line () (interactive) (previous-line 10))
-
-(keymap-global-set "M-p" #'my/previous-line)
-(keymap-global-set "M-n" #'my/next-line)
-;; (keymap-global-set "<prior>" #'my/previous-line)
-;; (keymap-global-set "<next>" #'my/next-line)
-
-;; move line up
-(defun my/move-line-up ()
-  (interactive)
-  (when (> (line-number-at-pos) 1)
-    (transpose-lines 1)
-    (previous-line 2)))
-
-;; move line down
-(defun my/move-line-down ()
-  (interactive)
-  (when (< (line-number-at-pos) (count-lines (point-min) (point-max)))
-    (next-line 1)
-    (transpose-lines 1)
-    (previous-line 1)))
-
-(keymap-global-set "M-S-<up>" #'my/move-line-up)
-(keymap-global-set "M-S-<down>" #'my/move-line-down)
-
-(setopt kill-whole-line t)
-
-(setopt kill-do-not-save-duplicates t)
-
-(use-package whole-line-or-region
-  :diminish whole-line-or-region-local-mode
-  :init (whole-line-or-region-global-mode))
-
-(define-advice comment-line
-    (:around (orig-func &rest args) with-save-excursion)
-  "`comment-line' without forwarding 1 line."
-  (save-excursion (apply orig-func args)))
-
-(setopt sentence-end-double-space nil)
-
-(setopt indent-tabs-mode nil)
-
-;; In case tab is used for indentation, use 2 as the width.
-(setopt tab-width 2)
-
 ;; rename-visited-file is introduced in Emacs 29.
 (keymap-global-set "C-x R" #'rename-visited-file)
 
@@ -378,10 +414,32 @@ Disabled by default (nil).")
 
 (keymap-global-set "C-x K" #'my/delete-file-and-buffer)
 
-(define-advice replace-string
-    (:around (orig-fun &rest args) with-case-fold-search-nil)
-  (let ((case-fold-search nil))
-    (apply orig-fun args)))
+(defun my/show-and-copy-path (&optional arg)
+  "Show and copy the path to the current file or Dired directory in the
+minibuffer. Returns the relative path if it is inside a project.el's
+root; otherwise, returns the absolute path. With prefix argument ARG,
+always copy the absolute path."
+  (interactive "P")
+  (let* ((file-name (or (buffer-file-name)
+                        (and (derived-mode-p 'dired-mode)
+                             (dired-current-directory))))
+         (path-to-copy file-name))
+    (unless file-name (user-error "Buffer not visiting a file or directory"))
+
+    (unless arg
+      (when (and (fboundp 'project-current)
+                 (project-current))
+        (let ((project-root (project-root (project-current))))
+          (when (file-in-directory-p file-name project-root)
+            ;; note: must use setq here.
+            (setq path-to-copy (file-relative-name file-name project-root))))))
+
+    (kill-new path-to-copy)
+    (unless (display-graphic-p)
+      (clipetty--emit (clipetty--osc path-to-copy t)))
+    (minibuffer-message "%s" path-to-copy)))
+
+(keymap-global-set "C-c n" #'my/show-and-copy-path)
 
 (use-package recentf
   :demand
@@ -400,8 +458,6 @@ Disabled by default (nil).")
   ;; Exclude them by checking ":".
   (setopt save-place-ignore-files-regexp (format ":\\|\\(%s\\)" save-place-ignore-files-regexp))
   (save-place-mode 1))
-
-(use-package wgrep)
 
 (use-package yasnippet
   :autoload (yas-insert-snippet yas-new-snippet)
@@ -435,33 +491,6 @@ Disabled by default (nil).")
      ["Special Char"
       ("z" "Zero Width Space" my/insert-zero-width-space)]
      ]))
-
-(defun my/show-and-copy-path (&optional arg)
-  "Show and copy the path to the current file or Dired directory in the
-minibuffer. Returns the relative path if it is inside a project.el's
-root; otherwise, returns the absolute path. With prefix argument ARG,
-always copy the absolute path."
-  (interactive "P")
-  (let* ((file-name (or (buffer-file-name)
-                        (and (derived-mode-p 'dired-mode)
-                             (dired-current-directory))))
-         (path-to-copy file-name))
-    (unless file-name (user-error "Buffer not visiting a file or directory"))
-
-    (unless arg
-      (when (and (fboundp 'project-current)
-                 (project-current))
-        (let ((project-root (project-root (project-current))))
-          (when (file-in-directory-p file-name project-root)
-            ;; note: must use setq here.
-            (setq path-to-copy (file-relative-name file-name project-root))))))
-
-    (kill-new path-to-copy)
-    (unless (display-graphic-p)
-      (clipetty--emit (clipetty--osc path-to-copy t)))
-    (minibuffer-message "%s" path-to-copy)))
-
-(keymap-global-set "C-c n" #'my/show-and-copy-path)
 
 ;; Use year/month/day
 (setopt calendar-date-style 'iso)
@@ -670,19 +699,6 @@ Avoids `wrong-type-argument listp' in modes like `nov-mode' that set
   (when (featurep 'tool-bar)
     (tool-bar-mode -1))
   (column-number-mode))
-
-(setopt inhibit-startup-screen t)
-(setopt initial-scratch-message ";; scratch buffer\n\n")
-
-(add-hook 'emacs-startup-hook
-          (lambda ()
-            (when (and (not (buffer-file-name))
-                       (not (derived-mode-p 'dired-mode))
-                       (project-current))
-              (dired default-directory))))
-
-;; (setopt initial-scratch-message ";; Run M-x lisp-interaction-mode for Lisp programming.\n\n")
-;; (setopt initial-major-mode 'fundamental-mode)
 
 ;; Set the cursor color to red.
 (set-face-attribute 'cursor nil :background "#ff5f59")
@@ -970,6 +986,8 @@ Avoids `wrong-type-argument listp' in modes like `nov-mode' that set
   (setopt xref-show-xrefs-function #'consult-xref)
   (setopt xref-show-definitions-function #'consult-xref))
 
+(use-package wgrep)
+
 (use-package embark
   :bind
   (("M-SPC" . embark-act)         ;; pick some comfortable binding
@@ -1201,6 +1219,19 @@ Return nil if tmux is unable to locate the environment variable."
         org-habit-show-all-today nil
         org-habit-show-habits-only-for-today nil))
 
+(use-package org-clock
+  :ensure org
+  ;; Allows going to the clock entry from everywhere.
+  :bind ("C-c C-x C-j" . org-clock-goto)
+  :init
+  (setopt org-log-done 'time)
+  (setopt org-log-into-drawer t
+        ;; Separates org-clock log from the default "LOGBOOK".
+        org-clock-into-drawer "CLOCKING")
+  ;; Interstitial Journaling: add note to CLOCK entry after clocking out
+  ;; https://emacs.stackexchange.com/questions/37526/add-note-to-clock-entry-after-clocking-out
+  (setopt org-log-note-clock-out t))
+
 (defun my/org-sort ()
   "Sort entries to move DONE items to the bottom, then by priority (A, B, C, D)."
   (interactive)
@@ -1285,6 +1316,55 @@ Return nil if tmux is unable to locate the environment variable."
 (advice-add 'consult-org-heading :after #'my/org-reveal-keep-other)
 (advice-add 'consult-org-agenda :after #'my/org-reveal-keep-other)
 
+(setopt org-blank-before-new-entry '((heading . t) (plain-list-item . nil)))
+
+(setopt org-insert-heading-respect-content t)
+
+(with-eval-after-load "org"
+  (setopt org-M-RET-may-split-line '((default . nil))))
+
+(setopt org-list-allow-alphabetical t)
+
+(use-package org-indent
+  :diminish org-indent-mode
+  :ensure org
+  ;; Enable the `org-indent-mode' by default.
+  :init (setopt org-startup-indented t))
+
+;; Set #+STARTUP: fold by default.
+(setopt org-startup-folded 'fold)
+
+(with-eval-after-load "org"
+  ;; Whether to display the inline image at startup.
+  (setopt org-startup-with-inline-images nil)
+
+  ;; Redisplay the inline image after org babel execute.
+  ;; https://emacs.stackexchange.com/a/30539
+  (add-hook 'org-babel-after-execute-hook 'org-redisplay-inline-images)
+
+  ;; Display the image roughly match the org-tags-column.
+  ;;
+  ;; To customize the width, use "#+ATTR_ORG: :width <new_width>".
+  (setopt org-image-actual-width 600))
+
+(with-eval-after-load "org"
+  ;; To enable preview on startup globally
+  (setopt org-startup-with-latex-preview nil)
+
+  ;; Slightly increase the size of the Latex fragment previews.
+  (setopt org-format-latex-options (plist-put org-format-latex-options :scale 1.2)))
+
+;; Put the generated image to an absolute directory.
+;;
+;; A side effect is that all latex images from this shared directory
+;; might be copied during exporting.
+;; e.g., ox-hugo (https://github.com/kaushalmodi/ox-hugo/issues/723)
+;; (setopt org-preview-latex-image-directory
+;;       (expand-file-name "preview/ltximg/" user-emacs-directory))
+
+;; 2023-10-13: I prefer using M-x org-toggle-pretty-entities instead.
+;; (setopt org-pretty-entities t)
+
 (use-package ob
   :ensure org
   :autoload (org-babel-tangle-file)
@@ -1329,82 +1409,18 @@ Return nil if tmux is unable to locate the environment variable."
 (with-eval-after-load "ob"
   (add-to-list 'org-babel-default-header-args:emacs-lisp '(:lexical . "yes") t))
 
-(setopt org-blank-before-new-entry '((heading . t) (plain-list-item . nil)))
-
-(setopt org-insert-heading-respect-content t)
-
 (use-package org-auto-tangle
   :config (setopt org-auto-tangle-default t))
-
-(with-eval-after-load "org"
-  (setopt org-M-RET-may-split-line '((default . nil))))
-
-(use-package org-clock
-  :ensure org
-  ;; Allows going to the clock entry from everywhere.
-  :bind ("C-c C-x C-j" . org-clock-goto)
-  :init
-  (setopt org-log-done 'time)
-  (setopt org-log-into-drawer t
-        ;; Separates org-clock log from the default "LOGBOOK".
-        org-clock-into-drawer "CLOCKING")
-  ;; Interstitial Journaling: add note to CLOCK entry after clocking out
-  ;; https://emacs.stackexchange.com/questions/37526/add-note-to-clock-entry-after-clocking-out
-  (setopt org-log-note-clock-out t))
-
-(use-package org-indent
-  :diminish org-indent-mode
-  :ensure org
-  ;; Enable the `org-indent-mode' by default.
-  :init (setopt org-startup-indented t))
-
-;; Set #+STARTUP: fold by default.
-(setopt org-startup-folded 'fold)
-
-(with-eval-after-load "org"
-  ;; Whether to display the inline image at startup.
-  (setopt org-startup-with-inline-images nil)
-
-  ;; Redisplay the inline image after org babel execute.
-  ;; https://emacs.stackexchange.com/a/30539
-  (add-hook 'org-babel-after-execute-hook 'org-redisplay-inline-images)
-
-  ;; Display the image roughly match the org-tags-column.
-  ;;
-  ;; To customize the width, use "#+ATTR_ORG: :width <new_width>".
-  (setopt org-image-actual-width 600))
-
-(with-eval-after-load "org"
-  ;; To enable preview on startup globally
-  (setopt org-startup-with-latex-preview nil)
-
-  ;; Slightly increase the size of the Latex fragment previews.
-  (setopt org-format-latex-options (plist-put org-format-latex-options :scale 1.2)))
-
-;; Put the generated image to an absolute directory.
-;;
-;; A side effect is that all latex images from this shared directory
-;; might be copied during exporting.
-;; e.g., ox-hugo (https://github.com/kaushalmodi/ox-hugo/issues/723)
-;; (setopt org-preview-latex-image-directory
-;;       (expand-file-name "preview/ltximg/" user-emacs-directory))
-
-;; 2023-10-13: I prefer using M-x org-toggle-pretty-entities instead.
-;; (setopt org-pretty-entities t)
-
-;; (setopt org-element-use-cache nil)
-
-(use-package ox-hugo
-  :after ox :demand
-  :config
-  (add-to-list 'org-hugo-external-file-extensions-allowed-for-copying "webm"))
 
 ;; Do not export with TOC, e.g., with org-md-export-as-markdown, org-ascii-export-as-ascii
 ; (setopt org-export-with-toc nil)
 ; (setopt org-html-validation-link nil)
 ; (setopt org-export-with-section-numbers nil)
 
-(setopt org-list-allow-alphabetical t)
+(use-package ox-hugo
+  :after ox :demand
+  :config
+  (add-to-list 'org-hugo-external-file-extensions-allowed-for-copying "webm"))
 
 ;; https://orgmode.org/worg/org-contrib/org-drill.html
 (use-package org-drill
@@ -1459,6 +1475,8 @@ Return nil if tmux is unable to locate the environment variable."
 
 (use-package org-present)
 
+;; (setopt org-element-use-cache nil)
+
 (use-package google-translate
   :autoload (google-translate-translate)
   :bind
@@ -1489,6 +1507,11 @@ Return nil if tmux is unable to locate the environment variable."
   ;; Unset it so it is using the default beginning and end of the line.
   (keymap-unset nov-mode-map "<home>")
   (keymap-unset nov-mode-map "<end>"))
+
+(use-package shr
+  :config
+  (setopt shr-max-width 80)
+  (setopt shr-use-colors nil))
 
 (use-package flyspell
   :diminish (flyspell-mode flyspell-prog-mode)
@@ -1744,31 +1767,20 @@ Return nil if tmux is unable to locate the environment variable."
 (use-package xref
   :config (keymap-set xref--xref-buffer-mode-map "TAB" #'xref-goto-xref))
 
-(use-package python
+(add-hook 'after-save-hook
+          'executable-make-buffer-file-executable-if-script-p)
+
+(use-package arduino-mode)
+
+(use-package bazel
+  :mode ("\\.bazelrc\\'" . bazelrc-mode))
+
+(use-package caddyfile-mode
+  :mode (("Caddyfile\\'" . caddyfile-mode))
   :config
-  (setopt python-indent-guess-indent-offset nil)
-  (setopt python-indent-offset 4))
-
-(use-package uv-mode
-  :hook (python-mode-hook . uv-mode-auto-activate-hook)
-  :config
-  (keymap-unset uv-mode-map "C-c C-s") ; uv-mode-set. It breaks org-schedule
-  (keymap-unset uv-mode-map "C-c C-u"))
-
-(use-package go-mode)
-
-(use-package kotlin-mode
-  :pin melpa
-  :config
-  ;; To run it in terminal: `kotlinc -Xrepl`.
-  (setopt kotlin-args-repl '("-Xrepl"))
-
-  ;; (setopt kotlin-tab-width 2)
-  ;; (setopt kotlin-mode-parenthesized-expression-offset 2)
-  )
-
-;; For gradle config files
-(use-package groovy-mode)
+  (defun my/caddyfile-mode-style ()
+    (setopt tab-width 2))
+  (add-hook 'caddyfile-mode-hook #'my/caddyfile-mode-style))
 
 (use-package cc-mode
   :bind (:map c++-mode-map
@@ -1781,22 +1793,10 @@ Return nil if tmux is unable to locate the environment variable."
 (use-package elf-mode
   :magic ("ELF" . elf-mode))
 
-(use-package web-mode
-  :mode ("\\.html\\'" . web-mode)
-  :config
-  ;; TODO: Use .dir.local because not all .html are go template
-  (setopt web-mode-engines-alist
-        '(("go" . "\\.html\\'"))))
+(use-package go-mode)
 
-(use-package swift-mode)
-
-(use-package rustic
-  :config
-  (setopt rustic-lsp-client 'eglot)
-  (setopt rustic-format-on-save nil))
-
-(use-package jinja2-mode
-  :mode ((".jinja\\'" . jinja2-mode)))
+;; For gradle config files
+(use-package groovy-mode)
 
 (use-package js
   :ensure emacs
@@ -1804,7 +1804,18 @@ Return nil if tmux is unable to locate the environment variable."
   :config
   (setopt js-indent-level 2))
 
-(use-package yaml-mode)
+(use-package jinja2-mode
+  :mode ((".jinja\\'" . jinja2-mode)))
+
+(use-package kotlin-mode
+  :pin melpa
+  :config
+  ;; To run it in terminal: `kotlinc -Xrepl`.
+  (setopt kotlin-args-repl '("-Xrepl"))
+
+  ;; (setopt kotlin-tab-width 2)
+  ;; (setopt kotlin-mode-parenthesized-expression-offset 2)
+  )
 
 (when (>= emacs-major-version 31)
   (use-package markdown-ts-mode
@@ -1824,33 +1835,45 @@ Return nil if tmux is unable to locate the environment variable."
   ;; :vc (:url "https://github.com/whhone/markdown-indent-mode.git" :branch "main")
   :hook ((markdown-mode-hook markdown-ts-mode-hook) . markdown-indent-mode))
 
-(use-package caddyfile-mode
-  :mode (("Caddyfile\\'" . caddyfile-mode))
-  :config
-  (defun my/caddyfile-mode-style ()
-    (setopt tab-width 2))
-  (add-hook 'caddyfile-mode-hook #'my/caddyfile-mode-style))
-
-(use-package systemd)
-
 (use-package nix-mode)
 (use-package nixos-options)
 
-(use-package bazel
-  :mode ("\\.bazelrc\\'" . bazelrc-mode))
-
 (use-package protobuf-mode)
+
+(use-package python
+  :config
+  (setopt python-indent-guess-indent-offset nil)
+  (setopt python-indent-offset 4))
+
+(use-package uv-mode
+  :hook (python-mode-hook . uv-mode-auto-activate-hook)
+  :config
+  (keymap-unset uv-mode-map "C-c C-s") ; uv-mode-set. It breaks org-schedule
+  (keymap-unset uv-mode-map "C-c C-u"))
+
+(use-package rustic
+  :config
+  (setopt rustic-lsp-client 'eglot)
+  (setopt rustic-format-on-save nil))
 
 (use-package ssh-config-mode)
 
-(use-package tmux-mode)
+(use-package swift-mode)
 
-(use-package arduino-mode)
+(use-package systemd)
 
 (use-package terraform-mode)
 
-(add-hook 'after-save-hook
-          'executable-make-buffer-file-executable-if-script-p)
+(use-package tmux-mode)
+
+(use-package web-mode
+  :mode ("\\.html\\'" . web-mode)
+  :config
+  ;; TODO: Use .dir.local because not all .html are go template
+  (setopt web-mode-engines-alist
+        '(("go" . "\\.html\\'"))))
+
+(use-package yaml-mode)
 
 (use-package autoinsert
   :demand t
@@ -2017,6 +2040,48 @@ Return nil if tmux is unable to locate the environment variable."
 ;; Allow root-owned auto-save, backup or lock files in "/tmp".
 (setopt tramp-allow-unsafe-temporary-files t)
 
+(use-package term
+  :config
+  ;; Use line mode by default.
+  (define-advice ansi-term
+      (:after (&rest args) line-mode)
+    (term-line-mode))
+  (define-advice term
+      (:after (&rest args) line-mode)
+    (term-line-mode))
+
+  (define-advice term-handle-exit
+      (:after (&rest args) kill-buffer)
+    (kill-buffer (current-buffer))))
+
+(use-package eshell
+  :bind ("C-c t" . eshell)
+  :config
+  ;; Pre-calculate the static "user @host" part once.
+  ;; This string is then "captured" by the lambda below.
+  (let ((user-host-prefix (concat
+                           (propertize (user-login-name) 'face 'eshell-ls-missing)
+                           (propertize (format " @%s" (system-name))
+                                       'face '(:weight bold :inherit eshell-prompt)))))
+    (setopt eshell-prompt-function
+          (lambda ()
+            (concat
+             "\n"
+             user-host-prefix  ; Use the pre-calculated string
+             (propertize (format " %s" (abbreviate-file-name (eshell/pwd)))
+                         'face 'eshell-ls-directory)
+             (unless (eshell-exit-success-p)
+               (propertize (format " [%d]" eshell-last-command-status) 'face 'error))
+             "\n> "))))
+
+  ;; Important: match the actual prompt character so Eshell knows where input begins.
+  (setopt eshell-prompt-regexp "^> "))
+
+(use-package proced
+  :config
+  (setopt proced-enable-color-flag t)
+  (setopt proced-auto-update-flag 'visible))
+
 (defun my/is-guix-p ()
   (file-exists-p "/gnu/store/"))
 
@@ -2129,71 +2194,6 @@ Return nil if tmux is unable to locate the environment variable."
   (add-hook 'kill-emacs-hook #'rime-lib-finalize))
 
 (setopt word-wrap-by-category t)
-
-(use-package term
-  :config
-  ;; Use line mode by default.
-  (define-advice ansi-term
-      (:after (&rest args) line-mode)
-    (term-line-mode))
-  (define-advice term
-      (:after (&rest args) line-mode)
-    (term-line-mode))
-
-  (define-advice term-handle-exit
-      (:after (&rest args) kill-buffer)
-    (kill-buffer (current-buffer))))
-
-(use-package eshell
-  :bind ("C-c t" . eshell)
-  :config
-  ;; Pre-calculate the static "user @host" part once.
-  ;; This string is then "captured" by the lambda below.
-  (let ((user-host-prefix (concat
-                           (propertize (user-login-name) 'face 'eshell-ls-missing)
-                           (propertize (format " @%s" (system-name))
-                                       'face '(:weight bold :inherit eshell-prompt)))))
-    (setopt eshell-prompt-function
-          (lambda ()
-            (concat
-             "\n"
-             user-host-prefix  ; Use the pre-calculated string
-             (propertize (format " %s" (abbreviate-file-name (eshell/pwd)))
-                         'face 'eshell-ls-directory)
-             (unless (eshell-exit-success-p)
-               (propertize (format " [%d]" eshell-last-command-status) 'face 'error))
-             "\n> "))))
-
-  ;; Important: match the actual prompt character so Eshell knows where input begins.
-  (setopt eshell-prompt-regexp "^> "))
-
-(use-package proced
-  :config
-  (setopt proced-enable-color-flag t)
-  (setopt proced-auto-update-flag 'visible))
-
-(use-package exec-path-from-shell
-  :demand t
-  :config
-  (exec-path-from-shell-initialize))
-
-(use-package shr
-  :config
-  (setopt shr-max-width 80)
-  (setopt shr-use-colors nil))
-
-;; Use shorter "y" or "n" to confirm killing emacs.
-(setopt confirm-kill-emacs 'y-or-n-p)
-
-;; When using `emacsclient`, confirm before closing the client frame.
-(define-advice server-save-buffers-kill-terminal
-    (:before (&rest _args) warn-before-killing)
-  "Ask whether you really want to `server-save-buffers-kill-terminal'."
-  (unless (y-or-n-p "Close the client frame?")
-    (user-error "Aborted")))
-
-;; Don't pop up UI dialogs when prompting
-(setopt use-dialog-box nil)
 
 (use-package package-activate
   :if (>= emacs-major-version 31)
