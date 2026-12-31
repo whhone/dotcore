@@ -59,13 +59,13 @@ ln -s ~/.core/agents/skills/<name> ~/.claude/skills/<name>
 
 =agy/statusline.sh= renders a status line for =agy= (requiring =bash= and =jq=).
 
-Point the =statusLine= command in =~/.gemini/antigravity-cli/settings.json= directly to =~/.core/agents/agy/statusline.sh= (see the [[https://antigravity.google/docs/cli/statusline/#configuration][status line configuration docs]]):
+Point the =statusLine= command in =~/.gemini/antigravity-cli/settings.json= directly to =~/.core/agents/agy/statusline.sh= (see the [[https://antigravity.google/docs/cli/statusline/#configuration][status line configuration docs]] or the [[https://antigravity.google/docs/cli/statusline.md][raw Markdown spec]] for the JSON payload schema):
 
 #+begin_src json
 {
   "statusLine": {
     "type": "command",
-    "command": "~/.core/agents/agy/statusline.sh",
+    "command": "~/.core/agents/agy/statusline.sh"
   }
 }
 #+end_src
