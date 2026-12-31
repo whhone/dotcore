@@ -39,37 +39,6 @@
 
   home.sessionPath = [ "$HOME/.local/bin" ];
 
-  programs.zsh = {
-    enable = lib.mkDefault true;
-
-    initContent = ''
-      bindkey '^f' autosuggest-accept
-
-      # uv
-      [ -f "$HOME/.local/bin/env" ] && . "$HOME/.local/bin/env"
-
-      # Define the prompt
-      PROMPT=$'\n=== %D{%Y-%m-%d %H:%M:%S} ===\n%F{1}%B%n%f%b @%m %F{4}%B%~%f%b\n> '
-
-      # Reset mouse tracking and SGR coordinate modes before displaying prompt
-      precmd_disable_mouse() {
-        printf '\e[?1000l\e[?1002l\e[?1003l\e[?1006l'
-      }
-
-      autoload -Uz add-zsh-hook
-      add-zsh-hook precmd precmd_disable_mouse
-    '';
-    shellAliases = {
-      ls = lib.mkDefault "${pkgs.coreutils}/bin/ls --color=auto --hide={Applications,Desktop,Documents,Library,Movies,Music,Pictures,Public}";
-      ll = lib.mkDefault "ls -l";
-      la = lib.mkDefault "ls -A";
-      tmux = lib.mkDefault "tmux -u -T RGB";
-
-      emacs = lib.mkDefault "emacs -nw";
-      em = lib.mkDefault "emacsclient -t -a ''";
-    };
-  };
-
   programs.bash = {
     enable = lib.mkDefault true;
 

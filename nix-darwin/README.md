@@ -103,6 +103,6 @@ Your local `home.nix` sets user identity, private hosts, and extra packages:
 ## Overriding Shared Defaults
 
 - Scalar options in `dotcore` use `lib.mkDefault`, so a plain assignment in your local `configuration.nix` or `home.nix` overrides them without `lib.mkForce`.
-- List options (`home.packages`, `environment.pathsToLink`) and line options (`system.activationScripts.postActivation.text`, `programs.zsh.initContent`, `programs.bash.initExtra`) merge automatically across modules.
+- List options (`home.packages`, `environment.pathsToLink`) and line options (`system.activationScripts.postActivation.text`, `programs.bash.initExtra`) merge automatically across modules.
 - If you use `url = "path:/Users/<user>/.core"`, Nix records its `narHash` in `flake.lock`; after editing `~/.core`, run `nix flake update dotcore` (or pass `--override-input dotcore "path:$HOME/.core"` to `darwin-rebuild`).
 - If you use `url = "github:whhone/dotcore"`, you can still test uncommitted local edits with `--override-input dotcore "path:$HOME/.core"`.
