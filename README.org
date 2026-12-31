@@ -1,6 +1,6 @@
 #+TITLE: dotcore
 
-My shared Emacs, tmux, bash, and AI coding-agent configs loaded like a plugin, keeping machine-specific settings local.
+My shared Emacs, tmux, bash, nix-darwin, and AI coding-agent configs loaded like a plugin, keeping machine-specific settings local.
 
 * Why
 
@@ -35,11 +35,12 @@ git clone https://github.com/whhone/dotcore.git ~/.core
 - [[file:emacs/README.org][Emacs]] (Emacs 30+)
 - [[file:bash/README.org][Bash]]
 - [[file:tmux/README.org][Tmux]]
+- [[file:nix-darwin/README.org][nix-darwin]] (macOS)
 - [[file:agents/README.org][Agents]] (shared rules and skills)
 
 * Source & Tangling
 
-=emacs/emacs.org=, =bash/bash.org=, and =tmux/tmux.org= tangle to =emacs/emacs.el=, =bash/bashrc=, and =tmux/tmux.conf= automatically on save with =org-auto-tangle-mode=. From the repository root, you can also tangle and validate with:
+=emacs/emacs.org=, =bash/bash.org=, =tmux/tmux.org=, and =nix-darwin/nix.org= tangle to =emacs/emacs.el=, =bash/bashrc=, =tmux/tmux.conf=, and =nix-darwin/{configuration,home}.nix= automatically on save with =org-auto-tangle-mode=. From the repository root, you can also tangle and validate with:
 
 #+begin_src bash
 make tangle
