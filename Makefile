@@ -25,6 +25,7 @@ check:
 	check_tangle bash/bash.org bash/bashrc; \
 	check_tangle tmux/tmux.org tmux/tmux.conf; \
 	$(BASH) -n bash/bashrc; \
+	$(BASH) -n agents/agy/statusline.sh; \
 	$(TMUX_BIN) -S "$$tmpdir/tmux.sock" -f tmux/tmux.conf start-server \; kill-server; \
 	$(EMACS) --batch --eval '(with-temp-buffer (insert-file-contents "emacs/emacs.el") (emacs-lisp-mode) (check-parens))'; \
 	echo "All checks passed."

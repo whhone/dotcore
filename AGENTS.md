@@ -8,16 +8,17 @@ Emacs, Bash, and tmux configurations are authored in `.org` files and tangled to
 - `bash/bash.org` -> `bash/bashrc`
 - `tmux/tmux.org` -> `tmux/tmux.conf`
 
-Shared coding-agent rules and skills are stored as plain Markdown under `agents/`:
+Shared coding-agent rules, skills, and helpers are stored as plain files under `agents/`:
 - `agents/AGENTS.md`: shared cross-agent, cross-machine rules
 - `agents/skills/<name>/SKILL.md`: shared skills (symlinked per agent)
+- `agents/agy/statusline.sh`: Antigravity CLI status line script
 
 ## Conventions
 
 ### Literate Sources & Tangling
 - Always edit the `.org` source file, never the tangled output directly.
 - After editing outside Emacs, re-tangle with `make tangle` (or `emacs --batch -l org --eval '(org-babel-tangle-file "<path/to/file.org>")'`).
-- Validate with `make check` (non-destructive tangle-drift check, `bash -n bash/bashrc`, isolated `tmux` parse check, and Emacs `check-parens`).
+- Validate with `make check` (non-destructive tangle-drift check, `bash -n bash/bashrc`, `bash -n agents/agy/statusline.sh`, isolated `tmux` parse check, and Emacs `check-parens`).
 
 ### Cross-Platform Compatibility (Guix / Debian / Rocky Linux / macOS)
 - Target platforms are Guix, Debian, Rocky Linux, and macOS (with Homebrew Bash 5+).
