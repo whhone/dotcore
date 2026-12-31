@@ -1562,11 +1562,14 @@ Return nil if tmux is unable to locate the environment variable."
   ;; show word-granularity diff for current section.
   (setopt magit-diff-refine-hunk 'all)
 
-  ;; always visit the worktree file in another window.
+  ;; Visit the worktree file in another window when called from a side window
+  ;; (e.g. magit-status in the right side window) or with a prefix argument;
+  ;; otherwise visit it in the same window.
   (define-advice magit-diff-visit-file
-      (:override (&optional other-window) visit-file-worktree-other-window)
-    ;; (magit-diff-visit-file-other-window)
-    (magit-diff-visit-worktree-file-other-window)
+      (:override (&optional other-window) visit-file-worktree)
+    (if (or other-window (my/get-window-side))
+        (magit-diff-visit-worktree-file-other-window)
+      (magit-diff-visit-worktree-file))
     (my/org-reveal)))
 
 ;; TODO: move magit-diff-wrap into this .core repo.
