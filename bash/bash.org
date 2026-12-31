@@ -204,7 +204,7 @@ DATE='\D{%Y-%m-%d %H:%M:%S}'
 # Do not export PS1! (Leak to sudo which does not handle GIT_PS1).
 PS1="
 === ${DATE} ===
-\[\e[01;31m\]\u\[\e[0m\] @\H \[\e[01;34m\]\w\[\e[0m\]${GIT_PS1}
+\[\e[01;31m\]\u\[\e[0m\] @\h \[\e[01;34m\]\w\[\e[0m\]${GIT_PS1}
 > "
 #+end_src
 
