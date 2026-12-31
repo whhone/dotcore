@@ -1,6 +1,7 @@
 # -*- eval: (org-auto-tangle-mode); lexical-binding: t; -*-
 :PROPERTIES:
 :DIR:      .attachment/
+:EXPORT_HUGO_SECTION: /
 :END:
 #+TITLE: Emacs Config
 #+PROPERTY: header-args :tangle ./emacs.el
@@ -2165,8 +2166,6 @@ It works well out-of-the-box. However, extra configuration is required to embed 
 (use-package ox-hugo
   :after ox :demand
   :config
-  ;; By default, export to the /content/.
-  (setopt org-hugo-section "")
   (add-to-list 'org-hugo-external-file-extensions-allowed-for-copying "webm"))
 #+end_src
 

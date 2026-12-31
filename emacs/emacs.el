@@ -1397,8 +1397,6 @@ Return nil if tmux is unable to locate the environment variable."
 (use-package ox-hugo
   :after ox :demand
   :config
-  ;; By default, export to the /content/.
-  (setopt org-hugo-section "")
   (add-to-list 'org-hugo-external-file-extensions-allowed-for-copying "webm"))
 
 ;; Do not export with TOC, e.g., with org-md-export-as-markdown, org-ascii-export-as-ascii
