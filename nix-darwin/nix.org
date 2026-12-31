@@ -185,6 +185,7 @@ Equivalent to System Settings > Battery > Options > "Prevent automatic sleeping 
     mosh
 
     # Development
+    git
     ripgrep
     fd
     jq
@@ -243,46 +244,5 @@ services.emacs = {
 
 launchd.agents.emacs.config.EnvironmentVariables = {
   PATH = lib.mkDefault "${config.home.profileDirectory}/bin:/run/current-system/sw/bin:/nix/var/nix/profiles/default/bin:/usr/bin:/bin:/usr/sbin:/sbin";
-};
-#+end_src
-
-** Git
-
-#+begin_src nix
-programs.git = {
-  enable = lib.mkDefault true;
-
-  # Global ignore patterns (writes to ~/.config/git/ignore)
-  ignores = [
-    ".DS_Store"
-    "*~"
-    "*.swp"
-  ];
-
-  # Git configuration (writes to ~/.config/git/config)
-  settings = {
-    init.defaultBranch = lib.mkDefault "main";
-    pull.rebase = lib.mkDefault true;
-    push.autoSetupRemote = lib.mkDefault true;
-  };
-};
-#+end_src
-
-** SSH
-
-#+begin_src nix
-programs.ssh = {
-  enable = lib.mkDefault true;
-
-  # New recommendation in Home Manager
-  enableDefaultConfig = lib.mkDefault false;
-
-  settings = {
-    "*" = {
-      # Disconnect earlier. I use tmux remotely.
-      ServerAliveInterval = lib.mkDefault 5;
-      ServerAliveCountMax = lib.mkDefault 1;
-    };
-  };
 };
 #+end_src

@@ -17,6 +17,7 @@
     mosh
 
     # Development
+    git
     ripgrep
     fd
     jq
@@ -63,36 +64,5 @@
   
   launchd.agents.emacs.config.EnvironmentVariables = {
     PATH = lib.mkDefault "${config.home.profileDirectory}/bin:/run/current-system/sw/bin:/nix/var/nix/profiles/default/bin:/usr/bin:/bin:/usr/sbin:/sbin";
-  };
-  programs.git = {
-    enable = lib.mkDefault true;
-  
-    # Global ignore patterns (writes to ~/.config/git/ignore)
-    ignores = [
-      ".DS_Store"
-      "*~"
-      "*.swp"
-    ];
-  
-    # Git configuration (writes to ~/.config/git/config)
-    settings = {
-      init.defaultBranch = lib.mkDefault "main";
-      pull.rebase = lib.mkDefault true;
-      push.autoSetupRemote = lib.mkDefault true;
-    };
-  };
-  programs.ssh = {
-    enable = lib.mkDefault true;
-  
-    # New recommendation in Home Manager
-    enableDefaultConfig = lib.mkDefault false;
-  
-    settings = {
-      "*" = {
-        # Disconnect earlier. I use tmux remotely.
-        ServerAliveInterval = lib.mkDefault 5;
-        ServerAliveCountMax = lib.mkDefault 1;
-      };
-    };
   };
 }
