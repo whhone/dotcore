@@ -1,6 +1,15 @@
 #+TITLE: dotcore
 
-Public literate Emacs, bash, and tmux configurations and shared coding-agent rules/skills, packaged for reuse.
+My shared Emacs, tmux, bash, and AI coding-agent configs loaded like a plugin, keeping machine-specific settings local.
+
+* Why
+
+I used to track =init.el=, =.bashrc=, and =tmux.conf= directly in git, which does not scale well across machines (for example, personal and work machines):
+
+- *Single branch:* host-specific settings get mixed together, making it easier to accidentally expose confidential info.
+- *One branch (or repo) per machine:* configs drift and get messy, with common settings duplicated across branches.
+
+So I separated the common, general config into this repo. Each of my machines loads it like a plugin and keeps host-specific and private config local.
 
 * Setup
 
@@ -10,7 +19,7 @@ Public literate Emacs, bash, and tmux configurations and shared coding-agent rul
 git clone https://github.com/whhone/dotcore.git ~/.core
 #+end_src
 
-2. Follow the setup instructions for each module:
+2. Follow the setup guide for each module:
 - [[file:emacs/README.org][Emacs]] (Emacs 30+)
 - [[file:bash/README.org][Bash]]
 - [[file:tmux/README.org][Tmux]]
