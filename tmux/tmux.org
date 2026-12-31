@@ -61,19 +61,22 @@ set -ga status-right "#{E:@status_right_cpu_extra}"
 # Intel coretemp selector; silently omitted via `// empty` on AMD/ARM/macOS.
 set -ga status-right "#(sensors -j 2>/dev/null | jq -r '.\"coretemp-isa-0000\"?.\"Package id 0\"?.temp1_input? // empty | \" | \" + (floor | tostring) + \"°C\"' 2>/dev/null)"
 set -ga status-right " | RAM #{ram_percentage}"
-set -ga status-right " | DISK #(df -h / | awk 'NR==2 {print $3, \"/\", $2}')"
+# `-P` forces POSIX single-line output so long LVM/UUID device names do not wrap and break `NR==2`; `-h` uses human-readable units.
+set -ga status-right " | DISK #(df -Ph / | awk 'NR==2 {print $3, \"/\", $2}')"
 set -ga status-right "#{E:@status_right_extra}"
 set -ga status-right " | %Y-%m-%d %H:%M"
 #+end_src
 
 ** Pane Border Lines
 
+Uses =-q= (quiet) to suppress errors on older tmux builds (e.g., Debian or Rocky Linux) that do not support these options.
+
 #+begin_src conf
 # Use lines: [single | double | heavy | ...]
-set -g pane-border-lines single
+set -gq pane-border-lines single
 
 # [off | colour | arrows | both]
-set -g pane-border-indicators colour
+set -gq pane-border-indicators colour
 
 set -g pane-active-border-style fg="blue bold"
 set -g pane-border-style fg="#606270" # border-inactive
@@ -175,8 +178,9 @@ Allows =Shift+Enter= and =Ctrl+Enter= to be distinguishable from =Enter=.
 #+begin_src conf
 # Note that ChromeOS does not support csi-u.
 # However, this suppresses the warning from Pi coding agent.
-set -g extended-keys on
-set -g extended-keys-format csi-u
+# `-q` (quiet) ignores these options on older tmux versions that lack them.
+set -gq extended-keys on
+set -gq extended-keys-format csi-u
 #+end_src
 
 * Keybinding
@@ -207,8 +211,9 @@ bind r source-file ~/.config/tmux/tmux.conf
 
 #+begin_src conf
 # Prefer the shell-reported logical path (OSC 7 -> pane_path, preserving symlinks)
-# when its host matches #{host}: strip "file://<host>" if equal, else use pane_current_path.
-set -g @pane_cwd '#{?#{==:#{s|^file://([^/]*)/.*|\1|:pane_path},#{host}},#{s|^file://[^/]*||:pane_path},#{pane_current_path}}'
+# when its host matches #{host} or #{host_short} (handles FQDN vs short hostname
+# mismatches between Bash $HOSTNAME and tmux): strip "file://<host>" if equal, else use pane_current_path.
+set -g @pane_cwd '#{?#{||:#{==:#{s|^file://([^/]*)/.*|\1|:pane_path},#{host}},#{==:#{s|^file://([^/]*)/.*|\1|:pane_path},#{host_short}}},#{s|^file://[^/]*||:pane_path},#{pane_current_path}}'
 
 # Use '|' and '-' for splitting window
 unbind '%'
@@ -269,7 +274,8 @@ bind Tab last-window
 
 #+begin_src conf
 # Required for the kitty image protocol ([2025-08-29 Fri]).
-set -g allow-passthrough on
+# `-q` (quiet) ignores this option on older tmux versions without passthrough support.
+set -gq allow-passthrough on
 #+end_src
 
 * Plugin Manager (end)
