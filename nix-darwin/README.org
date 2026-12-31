@@ -63,7 +63,7 @@ Point =dotcore.url= to your local =~/.core= checkout (so edits take effect immed
 
 Note: Nix requires flake =inputs= URLs to be static string literals (they cannot reference =$HOME= or =let= bindings).
 
-** 2. Keep machine-specific settings local
+** 2. Keep Machine-Specific Settings Local
 
 Your local =configuration.nix= sets machine identity and any host-specific services or overrides:
 

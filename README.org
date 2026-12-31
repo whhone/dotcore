@@ -11,7 +11,7 @@ I used to track =init.el=, =.bashrc=, and =tmux.conf= directly in git, which doe
 
 So I separated the common, general config into this repo. Each of my machines loads it like a plugin and keeps host-specific and private config local.
 
-** Why not take over =$HOME=?
+** Why Not Take Over =$HOME=?
 
 Most dotfiles setups (GNU Stow, chezmoi, bare Git repos, Nix/Guix Home) take ownership of the entry-point files in =$HOME= and optionally pull in =.local= overrides. That works well for one-command bootstrapping across similar machines and covers tools without native =include=/=source= support.
 

@@ -35,14 +35,14 @@ set -g window-status-current-style bg="#4a4f69" # bg-active
 set -sq theme terminal
 #+end_src
 
-** Status Bar Content (left)
+** Status Bar Content (Left)
 
 #+begin_src conf
 set -g status-left-length 20
 set -g status-left '#{?client_prefix,#[bg=colour04] 🙂 #[bg=default], 😌 }[#{session_name}] | '
 #+end_src
 
-** Status Bar Content (right)
+** Status Bar Content (Right)
 
 #+begin_src conf
 # Install "iostat" ("sysstat") for more accurate CPU percentage value.
@@ -88,7 +88,7 @@ set -g pane-border-style fg="#606270" # border-inactive
 set -g base-index 1
 #+end_src
 
-** Do not set window title automatically
+** Do Not Set Window Title Automatically
 
 #+begin_src conf
 # Prevent programs running inside a pane from renaming the window via escape sequences (OSC 0/2, \ek...\e\\).
@@ -162,7 +162,7 @@ set -g monitor-activity off
 set -g visual-activity off
 #+end_src
 
-** Escape delay
+** Escape Delay
 
 By setting it to 0, pressing esc can take effect immediately, e.g., in =vim= or =emacs=.
 
@@ -192,7 +192,7 @@ set -g prefix M-\\
 set -g prefix2 F10 # for termux
 #+end_src
 
-** Useful default
+** Useful Default
 
 - C-o :: rotate the panes
 - C-<left>, C-<right>, M-<left>, M-<right> :: resize pane
@@ -200,7 +200,7 @@ set -g prefix2 F10 # for termux
 - ! :: move the current pane to a new window
 - {, } :: swap the pane within the windows
 
-** Reload the config
+** Reload the Config
 
 #+begin_src conf
 # Reload tmux config
@@ -278,7 +278,7 @@ bind Tab last-window
 set -gq allow-passthrough on
 #+end_src
 
-* Plugin Manager (end)
+* Plugin Manager (End)
 
 #+begin_src conf
 # Initialize TMUX plugin manager if installed (keep this line at the very bottom)
