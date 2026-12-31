@@ -8,6 +8,8 @@
 #+EXPORT_FILE_NAME: emacs-config
 #+DESCRIPTION: This is my personal Emacs configuration, shared publicly and updated regularly. I hope it serves as a helpful resource for you.
 
+This is my personal Emacs configuration, shared publicly and updated regularly. I hope it serves as a helpful resource for you. To use it, see [[https://github.com/whhone/dotcore][whhone/dotcore]].
+
 * Enable lexical binding
 
 Lexical binding is a fundamental feature in Emacs Lisp that determines how variables are resolved, preferring lexical scope over dynamic scope. Enabling lexical binding is generally recommended as it improves code readability, maintainability, performance, and security.
