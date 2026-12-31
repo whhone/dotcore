@@ -1,14 +1,14 @@
-#+TITLE: Emacs
+# Emacs
 
 Reusable literate Emacs configuration (requires Emacs 30+).
 
-See [[file:emacs.org][emacs.org]] for the full configuration and source of truth.
+See [emacs.org](emacs.org) for the full configuration and source of truth.
 
-* Usage
+## Usage
 
-Load =emacs.el= from your own =~/.emacs.d/init.el= with =load-file= and add any local customizations before or after it:
+Load `emacs.el` from your own `~/.emacs.d/init.el` with `load-file` and add any local customizations before or after it:
 
-#+begin_src emacs-lisp
+```emacs-lisp
 ;; -*- lexical-binding: t; -*-
 
 (load-file "~/.core/emacs/emacs.el")
@@ -16,4 +16,4 @@ Load =emacs.el= from your own =~/.emacs.d/init.el= with =load-file= and add any 
 ;; Your local customizations here, for example:
 (setopt user-full-name "Your Name"
         user-mail-address "you@example.com")
-#+end_src
+```
