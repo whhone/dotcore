@@ -1,0 +1,34 @@
+#+TITLE: Tmux
+
+Reusable literate Tmux configuration.
+
+See [[file:tmux.org][tmux.org]] for the full configuration and source of truth.
+
+* Usage
+
+Source =tmux.conf= from your =~/.config/tmux/tmux.conf= and add any local overrides afterward:
+
+#+begin_src conf
+source-file ~/.core/tmux/tmux.conf
+
+# Local tmux customizations...
+#+end_src
+
+Optional packages for CPU and temperature in the status bar: =sysstat= and =lm-sensors=.
+
+Optional TPM plugins (=tmux-sensible=, =tmux-resurrect=, =tmux-continuum=, =tmux-cpu=):
+
+#+begin_src bash
+git clone https://github.com/tmux-plugins/tpm ~/.config/tmux/plugins/tpm
+#+end_src
+
+Then press =prefix + I= inside tmux to install plugins. If you declare additional =@plugin= entries after =source-file=, call =run '~/.config/tmux/plugins/tpm/tpm'= again at the end of your local =tmux.conf=.
+
+* Tangling & Validation
+
+=tmux.org= tangles to =tmux.conf= automatically when saved in Emacs with =org-auto-tangle-mode=, or from the command line:
+
+#+begin_src bash
+emacs --batch -l org --eval '(org-babel-tangle-file "tmux/tmux.org")'
+tmux -L test -f tmux/tmux.conf start-server \; kill-server
+#+end_src

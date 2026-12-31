@@ -2,12 +2,6 @@
 #+TITLE: Public Bash Config
 #+PROPERTY: header-args :mkdirp yes :tangle ./bashrc
 
-Reusable bash configuration. Source this file from your =~/.bashrc=:
-
-#+begin_src bash :tangle no
-[[ -f ~/.core/bash/bashrc ]] && . ~/.core/bash/bashrc
-#+end_src
-
 * Exit on non-interactive Shell
 
 Example non-interactive shell: =ssh vm 'echo hello'=

@@ -2,20 +2,6 @@
 #+TITLE: Public Tmux Config
 #+PROPERTY: header-args :mkdirp yes :tangle ./tmux.conf
 
-Reusable tmux configuration. Source this file from your =~/.config/tmux/tmux.conf=:
-
-#+begin_src conf :tangle no
-source-file ~/.core/tmux/tmux.conf
-#+end_src
-
-To test new changes, run =tmux -L test=.
-
-* First Time Setup
-
-1. Install =sysstat= and =lm-sensors= (optional, for CPU/temperature in status bar)
-2. Install TPM (optional, for plugins):
-   =git clone https://github.com/tmux-plugins/tpm ~/.config/tmux/plugins/tpm=
-
 * Plugin Manager
 
 #+begin_src conf
