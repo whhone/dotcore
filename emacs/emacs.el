@@ -12,8 +12,8 @@
      (time-subtract (current-time) before-init-time)))
 
   ;; Variables for tracking require calls
-  (setopt my/debug-require-depth 0)
-  (setopt my/debug-require-report '())
+  (defvar my/debug-require-depth 0)
+  (defvar my/debug-require-report '())
 
   ;; Advise 'require' to log calls with indentation and timing
   (define-advice require
@@ -25,9 +25,9 @@
                      (my/time-from-init) pkg)))
         (add-to-list 'my/debug-require-report str t)
         (message str)))
-    (setopt my/debug-require-depth (1+ my/debug-require-depth))
+    (setq my/debug-require-depth (1+ my/debug-require-depth))
     (apply orig-func args)
-    (setopt my/debug-require-depth (1- my/debug-require-depth)))
+    (setq my/debug-require-depth (1- my/debug-require-depth)))
 
   ;; Enable debug-on-error immediately
   (toggle-debug-on-error)
@@ -493,26 +493,39 @@ always copy the absolute path."
     (set-fontset-font t 'emoji emoji-font-name))
 
   ;; Rescale the CJK and emoji fonts.
-  (setopt face-font-rescale-alist
-        `((,(format ".*%s.*" cjk-font-name) . ,cjk-font-scale)
-          (,(format ".*%s.*" emoji-font-name) . ,emoji-font-scale))))
+  (dolist (entry `((,(regexp-quote cjk-font-name) . ,cjk-font-scale)
+                   (,(regexp-quote emoji-font-name) . ,emoji-font-scale)))
+    (setf (alist-get (car entry) face-font-rescale-alist nil nil #'equal)
+          (cdr entry))))
 
-;; Different computers might need different scaling factors with the
-;; same fonts.
-(cond
- ;; MacOS, HiDPI
- ((eq system-type 'darwin)
-  (my/set-fonts
-   "Menlo" 140
-   "Hiragino Sans GB" 1.2
-   "Apple Color Emoji" 0.9))
- ;; Default Linux
- (t
-  (my/set-fonts
-   "Source Code Pro" 100
-   ;; "Hack" 100
-   "WenQuanYi Micro Hei" 1.25
-   "Noto Color Emoji" 1.00)))
+(defun my/apply-fonts ()
+  "Apply platform font settings to the current graphical frame."
+  (when (display-graphic-p)
+    ;; Different computers might need different scaling factors with the
+    ;; same fonts.
+    (cond
+     ;; MacOS, HiDPI
+     ((eq system-type 'darwin)
+      (my/set-fonts
+       "Menlo" 140
+       "Hiragino Sans GB" 1.2
+       "Apple Color Emoji" 0.9))
+     ;; Default Linux
+     (t
+      (my/set-fonts
+       "Source Code Pro" 100
+       ;; "Hack" 100
+       "WenQuanYi Micro Hei" 1.25
+       "Noto Color Emoji" 1.00)))))
+
+;; In daemon mode, no GUI frame exists at startup so `(font-family-list)' is empty;
+;; defer font configuration until each frame is created.
+(if (daemonp)
+    (add-hook 'after-make-frame-functions
+              (lambda (frame)
+                (with-selected-frame frame
+                  (my/apply-fonts))))
+  (my/apply-fonts))
 
 ;; in case the font is not installed.
 ;; (set-face-attribute 'default nil :height 100)
@@ -694,7 +707,7 @@ Avoids `wrong-type-argument listp' in modes like `nov-mode' that set
   :config
   (with-eval-after-load "org"
     ;; Reserve =C-c <arrow>= for ='windmove= in Org
-    (dolist (arrow '("left", "right", "up", "down"))
+    (dolist (arrow '("left" "right" "up" "down"))
       (keymap-unset org-mode-map (format "C-c <%s>" arrow)))))
 
 (use-package ace-window
@@ -791,12 +804,12 @@ Avoids `wrong-type-argument listp' in modes like `nov-mode' that set
       (window-width . 0.3333)
       ;; Slot 0 fills the side height and is reachable with `other-window'.
       ;; Higher slots get 0.2 height and are skipped by `other-window'.
-      (window-height . ,(if (not (eq slot 0)) 0.2))
+      (window-height . ,(if (not (eq config-slot 0)) 0.2))
       (dedicated . t)
       (window-parameters
        .
        (;; `other-window'. can switch to side window in slot 0.
-        (no-other-window . ,(not (eq slot 0)))
+        (no-other-window . ,(not (eq config-slot 0)))
         ;; `delete-other-windows' cannot delete side window.
         (no-delete-other-windows . t))))))
 
@@ -1106,7 +1119,7 @@ targets."
 (define-key key-translation-map (kbd "C-c ,") (kbd "C-c C-,")) ; org-insert-structure-template
 
 (define-advice xterm-paste
-    (:before (&args) delete-active-region)
+    (:before (&rest _args) delete-active-region)
   (when (use-region-p)
     (delete-active-region)))
 
@@ -1309,13 +1322,8 @@ Return nil if tmux is unable to locate the environment variable."
   ;; Use python3.
   (setopt org-babel-python-command "python3")
 
-  ;; Skip confirming for some languages.
+  ;; Skip confirming Babel evaluation.
   ;; See https://orgmode.org/manual/Code-Evaluation-Security.html
-  (defun my/org-confirm-babel-evaluate (lang body)
-    (not (or (string= lang "gnuplot")
-             (string= lang "ditaa")
-             (string= lang "dot"))))
-  ;; (setopt org-confirm-babel-evaluate #'my/org-confirm-babel-evaluate)
   (setopt org-confirm-babel-evaluate nil))
 
 (with-eval-after-load "ob"
@@ -1443,7 +1451,7 @@ Return nil if tmux is unable to locate the environment variable."
                (org-mark-subtree)
                (let ((beg (region-beginning))
                      (end (region-end)))
-                 (when (window-system) ; check if it is a (window-system)
+                 (when (display-graphic-p)
                    (org--latex-preview-region beg end)))
                (deactivate-mark))
              (org-drill-with-hidden-cloze-hints
@@ -1848,7 +1856,7 @@ Return nil if tmux is unable to locate the environment variable."
   :config
   (when my/core-emacs-dir
     ;; requires under the "competitive" directory.
-    (define-auto-insert "competitive/.*\.cpp"
+    (define-auto-insert "competitive/.*\\.cpp"
       (expand-file-name "auto-insert/competitive.cpp" my/core-emacs-dir)))
 
   (auto-insert-mode))
@@ -1856,15 +1864,20 @@ Return nil if tmux is unable to locate the environment variable."
 ;; Uncomment to enable eglot for c++ mode.
 ;; (add-hook 'c++-mode-hook #'eglot-ensure)
 
-(defun my/compile-and-run()
+(defun my/compile-and-run ()
   (interactive)
-  (if (derived-mode-p 'c++-mode)
+  ;; Guard against non-file C++ buffers and quote paths for spaces.
+  (if (and (derived-mode-p 'c++-mode) (buffer-file-name))
       (let* ((src (file-name-nondirectory (buffer-file-name)))
-             (exe (concat "/tmp/" (file-name-sans-extension src))))
+             (exe (expand-file-name (file-name-sans-extension src)
+                                    temporary-file-directory))
+             (input (expand-file-name "input.txt" temporary-file-directory)))
         (compile
          (string-join
-          `("g++" "-std=c++17" "-O2" "-Wall" "-Wno-sign-compare" ,src "-o" ,exe
-            "&&" "time" ,exe "<" "/tmp/input.txt")
+          (list "g++" "-std=c++17" "-O2" "-Wall" "-Wno-sign-compare"
+                (shell-quote-argument src) "-o" (shell-quote-argument exe)
+                "&&" "time" (shell-quote-argument exe)
+                "<" (shell-quote-argument input))
           " ")))
     (recompile)))
 
@@ -1898,8 +1911,9 @@ Return nil if tmux is unable to locate the environment variable."
   (setopt gptel-backend (gptel-make-gemini "Gemini"
                           :stream t
                           :key (my/gptel-api-key "gemini")
+                          ;; Use `:json-false' so the JSON serializer emits boolean `false' instead of the string "false".
                           :request-params '( :tools [(:google_search ())]
-                                             :generationConfig (:thinkingConfig (:includeThoughts "false")))))
+                                             :generationConfig (:thinkingConfig (:includeThoughts :json-false)))))
   (setopt gptel-cache t)
 
   (defun my/gptel-coding-directive ()
@@ -2048,10 +2062,11 @@ Return nil if tmux is unable to locate the environment variable."
     (setopt rime-user-data-dir (expand-file-name "rime/" my/core-emacs-dir)))
 
   ;; For GNU Guix Home
-  (when (file-exists-p "~/.guix-home/profile")
-    (setopt rime-emacs-module-header-root "~/.guix-home/profile/include")
-    (setopt rime-librime-root "~/.guix-home/profile")
-    (setopt rime-share-data-dir "~/.guix-home/profile/share/rime-data"))
+  (when (file-exists-p (expand-file-name "~/.guix-home/profile"))
+    (let ((guix-profile (expand-file-name "~/.guix-home/profile")))
+      (setopt rime-emacs-module-header-root (expand-file-name "include" guix-profile))
+      (setopt rime-librime-root guix-profile)
+      (setopt rime-share-data-dir (expand-file-name "share/rime-data" guix-profile))))
 
   ;; For NixOS, it requires "environment.pathsToLink = [ "/include" "/lib" "/share/rime-data" ];".
   (when (file-exists-p "/run/current-system/sw")
