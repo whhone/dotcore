@@ -1531,6 +1531,14 @@ if `git config commit.gpgsign' is true."
     (when (called-interactively-p 'interactive)
       (message "GPG key unlocked."))))
 
+(defun my/gpg-lock ()
+  "Lock the GPG key by reloading gpg-agent to clear cached passphrases."
+  (interactive)
+  (let ((exit-code (call-process "gpg-connect-agent" nil nil nil "reloadagent" "/bye")))
+    (if (zerop exit-code)
+        (message "GPG key locked.")
+      (user-error "Failed to lock GPG key (gpg-connect-agent exited with %s)" exit-code))))
+
 ;; magit doesn't actually respect epg-pinentry-mode. It just calls the git binary,
 ;; which attempts to call pinentry-curses itself. This fails because it has no tty.
 ;; Therefore, we first attempt an epg signature to unlock the key from within emacs.
