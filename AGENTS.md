@@ -19,6 +19,7 @@ Shared coding-agent rules and skills are stored as plain Markdown under `agents/
 - After editing outside Emacs, re-tangle with `make tangle` (or `emacs --batch -l org --eval '(org-babel-tangle-file "<path/to/file.org>")'`).
 - Validate with `make check` (non-destructive tangle-drift check, `bash -n bash/bashrc`, isolated `tmux` parse check, and Emacs `check-parens`).
 
-### Cross-Platform Compatibility (Linux / Guix / macOS)
+### Cross-Platform Compatibility (Guix / Debian / Rocky Linux / macOS)
+- Target platforms are Guix, Debian, Rocky Linux, and macOS (with Homebrew Bash 5+).
 - Guard GNU- or modern-ncurses-only features before enabling them unconditionally (for example, `tmux-direct` terminfo is absent on stock macOS; BSD `ls` lacks `--dired`).
-- When adding or keeping a non-obvious workaround or platform guard, include a brief comment explaining why so future cleanups do not remove it blindly.
+- When adding or keeping a non-obvious flag, option, workaround, or platform guard, explain what it does and why directly in the `.org` prose or an inline comment (for example, tmux `-q` or `df -Ph`) so future edits stay clear.
