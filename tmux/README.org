@@ -23,12 +23,3 @@ git clone https://github.com/tmux-plugins/tpm ~/.config/tmux/plugins/tpm
 #+end_src
 
 Then press =prefix + I= inside tmux to install plugins. If you declare additional =@plugin= entries after =source-file=, call =run '~/.config/tmux/plugins/tpm/tpm'= again at the end of your local =tmux.conf=.
-
-* Tangling & Validation
-
-=tmux.org= tangles to =tmux.conf= automatically when saved in Emacs with =org-auto-tangle-mode=, or from the command line:
-
-#+begin_src bash
-emacs --batch -l org --eval '(org-babel-tangle-file "tmux/tmux.org")'
-tmux -L test -f tmux/tmux.conf start-server \; kill-server
-#+end_src

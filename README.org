@@ -18,4 +18,9 @@ git clone https://github.com/whhone/dotcore.git ~/.core
 
 * Source & Tangling
 
-=emacs/emacs.org=, =bash/bash.org=, and =tmux/tmux.org= tangle to =emacs/emacs.el=, =bash/bashrc=, and =tmux/tmux.conf= automatically on save with =org-auto-tangle-mode=, or from the command line. See each module's =README.org= for details.
+=emacs/emacs.org=, =bash/bash.org=, and =tmux/tmux.org= tangle to =emacs/emacs.el=, =bash/bashrc=, and =tmux/tmux.conf= automatically on save with =org-auto-tangle-mode=. From the repository root, you can also tangle and validate with:
+
+#+begin_src bash
+make tangle
+make check
+#+end_src

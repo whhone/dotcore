@@ -17,11 +17,3 @@ Load =emacs.el= from your own =~/.emacs.d/init.el= with =load-file= and add any 
 (setopt user-full-name "Your Name"
         user-mail-address "you@example.com")
 #+end_src
-
-* Tangling
-
-=emacs.org= tangles to =emacs.el= automatically when saved in Emacs with =org-auto-tangle-mode=, or from the command line:
-
-#+begin_src bash
-emacs --batch -l org --eval '(org-babel-tangle-file "emacs/emacs.org")'
-#+end_src

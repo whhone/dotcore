@@ -13,12 +13,3 @@ Source =bashrc= from your =~/.bashrc= and add any local overrides afterward:
 
 # Local bash customizations...
 #+end_src
-
-* Tangling & Validation
-
-=bash.org= tangles to =bashrc= automatically when saved in Emacs with =org-auto-tangle-mode=, or from the command line:
-
-#+begin_src bash
-emacs --batch -l org --eval '(org-babel-tangle-file "bash/bash.org")'
-bash -n bash/bashrc
-#+end_src
