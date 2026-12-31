@@ -29,20 +29,51 @@ source_if_exists() {
 }
 #+end_src
 
+** _prompt_command_add
+
+#+begin_src bash
+# Append a hook to PROMPT_COMMAND once (prevents duplicates when re-sourcing bashrc).
+_prompt_command_add() {
+    local fn="$1" existing
+    for existing in "${PROMPT_COMMAND[@]}"; do
+        [[ "$existing" == "$fn" ]] && return
+    done
+    PROMPT_COMMAND+=("$fn")
+}
+#+end_src
+
 * Color output
 
-https://wiki.archlinux.org/title/Color_output_in_console#man
+Guards GNU/Linux-only flags for portability across Guix, Debian, Rocky Linux, and macOS:
+- =ip -color=auto= requires Linux =iproute2=.
+- =less --use-color= requires =less= >= 581 (older macOS/distro =less= rejects it).
+- GNU =ls= uses =--color=auto=; BSD/macOS =ls= uses =-G=.
 
 #+begin_src bash
 alias grep="grep --color=auto"
-alias ip='ip -color=auto'
-# '$' terminates each -D arg inside LESS; MANPAGER passes them as separate args.
-export LESS='-R --use-color -Dd+r$Du+b$'
+if command -v ip >/dev/null 2>&1 && ip -V 2>&1 | grep -q iproute2; then
+    alias ip='ip -color=auto'
+fi
 
-export MANPAGER="less -R --use-color -Dd+r -Du+b"
+if command -v less >/dev/null 2>&1; then
+    _less_ver=$(less --version 2>/dev/null | awk 'NR==1 {print $2}')
+    if [[ "$_less_ver" =~ ^[0-9]+$ ]] && (( _less_ver >= 581 )); then
+        # '$' terminates each -D arg inside LESS; MANPAGER passes them as separate args.
+        export LESS='-R --use-color -Dd+r$Du+b$'
+        export MANPAGER="less -R --use-color -Dd+r -Du+b"
+    else
+        export LESS='-R'
+        export MANPAGER='less -R'
+    fi
+    unset _less_ver
+fi
 export MANROFFOPT="-P -c"
 
-alias ls='ls --color=auto'
+if ls --color=auto / >/dev/null 2>&1; then
+    alias ls='ls --color=auto'
+elif ls -G / >/dev/null 2>&1; then
+    alias ls='ls -G'
+fi
 #+end_src
 
 * Pager
@@ -82,13 +113,11 @@ alias te='[[ -n "$TMUX" ]] && eval "$(tmux show-environment -s)"'
 _osc7_cwd() {
     [[ -n "$TMUX" ]] && printf '\e]7;file://%s%s\e\\' "${HOSTNAME}" "${PWD}"
 }
-# Requires Bash 5.1+ (PROMPT_COMMAND array syntax).
-PROMPT_COMMAND+=('_osc7_cwd')
+# Requires Bash 5.1+ (PROMPT_COMMAND array syntax; use Homebrew bash on macOS).
+_prompt_command_add '_osc7_cwd'
 #+end_src
 
 * Bash Completion
-
-On Arch Linux, install =bash-completion=, it gives lots of completion by default.
 
 #+begin_src bash
 # By default, tab complete file names.
@@ -137,14 +166,28 @@ export COLORTERM=truecolor
 
 * Git
 
-#+begin_src bash
-# git-completion.bash may already be loaded by bash-completion.
-source_if_exists /usr/share/git/completion/git-completion.bash
-source_if_exists /usr/share/git/completion/git-prompt.sh
+Probes standard =bash-completion= and =git-prompt= locations for Guix, Debian, Rocky Linux/RHEL, and macOS (Homebrew).
 
+#+begin_src bash
 # Guix
 source_if_exists /run/current-system/profile/etc/profile.d/bash_completion.sh
 source_if_exists /run/current-system/profile/bin/git-prompt
+
+# Debian
+source_if_exists /usr/share/bash-completion/bash_completion
+source_if_exists /usr/share/bash-completion/completions/git
+source_if_exists /usr/lib/git-core/git-sh-prompt
+
+# Rocky Linux / RHEL
+source_if_exists /usr/share/doc/git/contrib/completion/git-completion.bash
+source_if_exists /usr/share/doc/git/contrib/completion/git-prompt.sh
+source_if_exists /usr/share/git-core/contrib/completion/git-prompt.sh
+
+# macOS (Homebrew)
+source_if_exists /opt/homebrew/etc/profile.d/bash_completion.sh
+source_if_exists /opt/homebrew/etc/bash_completion.d/git-prompt.sh
+source_if_exists /usr/local/etc/profile.d/bash_completion.sh
+source_if_exists /usr/local/etc/bash_completion.d/git-prompt.sh
 #+end_src
 
 * PS1
@@ -155,21 +198,14 @@ if type __git_ps1 >/dev/null 2>&1; then
 else
     GIT_PS1=''
 fi
-DATE='$(date +"%Y-%m-%d %H:%M:%S")'
+# `\D{...}` uses Bash's built-in strftime instead of forking `date` on every prompt.
+DATE='\D{%Y-%m-%d %H:%M:%S}'
 
 # Do not export PS1! (Leak to sudo which does not handle GIT_PS1).
 PS1="
 === ${DATE} ===
 \[\e[01;31m\]\u\[\e[0m\] @\H \[\e[01;34m\]\w\[\e[0m\]${GIT_PS1}
 > "
-#+end_src
-
-* Command Not Found
-
-#+begin_src bash
-# Command not found (https://wiki.archlinux.org/title/Bash#Command_not_found)
-# Need `sudo pkgfile -u` to update the database before using it.
-source_if_exists /usr/share/doc/pkgfile/command-not-found.bash
 #+end_src
 
 * SSH with Cleanup
@@ -186,21 +222,14 @@ _disable_mouse_mode() {
     printf '\e[?9l\e[?1000l\e[?1001l\e[?1002l\e[?1003l\e[?1006l\e[?1015l'
 }
 # To check the array: `printf '%s\n' "${PROMPT_COMMAND[@]}"`
-PROMPT_COMMAND+=('_disable_mouse_mode')
+_prompt_command_add '_disable_mouse_mode'
 # Disabled: overwrites OLDPWD on every prompt (breaks cd -).
 # PROMPT_COMMAND+=('cd .')
 #+end_src
 
 * Android
 
-On Arch, these packages are needed:
-- android-ndk
-- android-platform
-- android-sdk
-- android-sdk-build-tools
-- android-sdk-platform-tools
-
-Or manually install the Android SDK (preferred):
+Manually install the Android SDK to =~/.opt/android-sdk=:
 
 #+begin_src bash
 if [ -d "$HOME/.opt/android-sdk" ]; then
