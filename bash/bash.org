@@ -94,7 +94,7 @@ PROMPT_COMMAND+=('_osc7_cwd')
 
 * Bash Completion
 
-Install =bash-completion=, it gives lots of completion by default.
+On Arch Linux, install =bash-completion=, it gives lots of completion by default.
 
 #+begin_src bash
 # By default, tab complete file names.
@@ -102,9 +102,25 @@ Install =bash-completion=, it gives lots of completion by default.
 complete -c man which
 # - Complete commands and filenames.
 complete -cf sudo
+#+end_src
 
-# Manual completion
-# Bazel
+** codex
+
+See https://learn.chatgpt.com/docs/cli-customization#shell-completions
+
+#+begin_src bash
+if command -v codex >/dev/null 2>&1; then
+    eval "$(codex completion bash)"
+fi
+#+end_src
+
+** bazel
+
+See https://bazel.build/install/completion
+
+Run =bazel help completion bash > ~/.bash_completion/bazel-complete.bash=
+
+#+begin_src bash
 source_if_exists ~/.bash_completion/bazel-complete.bash
 #+end_src
 

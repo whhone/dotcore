@@ -52,8 +52,10 @@ complete -c man which
 # - Complete commands and filenames.
 complete -cf sudo
 
-# Manual completion
-# Bazel
+if command -v codex >/dev/null 2>&1; then
+    eval "$(codex completion bash)"
+fi
+
 source_if_exists ~/.bash_completion/bazel-complete.bash
 
 export EDITOR="emacsclient -t -a 'emacs -Q -nw'"
