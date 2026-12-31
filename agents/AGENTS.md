@@ -17,7 +17,7 @@ Cross-agent, cross-machine guidelines included from each agent's local global ru
 
 - **One Small Step at a Time:** For multi-phase work, summarize the roadmap briefly, write the detailed plan only for the smallest useful first step, and ask before going further.
 - **Highlight Unplanned Production Changes:** If an approved plan turns out to need unlisted production-code changes (e.g., a refactor for a test seam), proceed without asking, but call them out prominently in the final summary with the reason and alternatives.
-- **Prefer Root-Cause Fixes over New Rules:** When turning a mistake into a persistent rule, first check if it can be fixed upstream in the code, tool, or skill. Add a rule only when no upstream fix is practical, and prefer generalizing an existing rule over adding a narrow one.
+- **Prefer Root-Cause Fixes over New Rules:** When adjusting agent behavior, prefer in order: (1) fix existing code or architecture so agents follow the right pattern directly, (2) add linting, checking, or testing so violations fail fast, (3) add or update `AGENTS.md` or `SKILL.md` rules only when (1) and (2) are impractical (preferring to generalize an existing rule over adding a narrow one).
 
 ## Version Control
 
