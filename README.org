@@ -11,6 +11,18 @@ I used to track =init.el=, =.bashrc=, and =tmux.conf= directly in git, which doe
 
 So I separated the common, general config into this repo. Each of my machines loads it like a plugin and keeps host-specific and private config local.
 
+** Why not take over =$HOME=?
+
+Most dotfiles setups (GNU Stow, chezmoi, bare Git repos, Nix/Guix Home) take ownership of the entry-point files in =$HOME= and optionally pull in =.local= overrides. That works well for one-command bootstrapping across similar machines and covers tools without native =include=/=source= support.
+
+=dotcore= inverts that: each machine owns its own entry-point files and explicitly loads this repo (=source=, =source-file=, =load-file=, or symlinks).
+
+- *Why I prefer =dotcore=:*
+  - *Flexible across OS setups and local control:* Works cleanly alongside declarative managers like Guix and Nix that already own dotfiles such as =~/.bashrc=, as well as pre-existing or corporate-managed configs. Each machine just adds a loader line instead of fighting over file ownership, and decides whether, when, and in what order to load each module.
+  - *Clearer privacy boundary:* Public config stays strictly general. There is no need to leak host-specific checks like =if hostname == "..."= or =if secretpath exists= into a public repo.
+- *Tradeoff I accept:*
+  - *Local edits stay local:* Tweaks made in local files do not carry over to other machines unless moved into =dotcore=.
+
 * Setup
 
 1. Clone this repository to =~/.core=:
