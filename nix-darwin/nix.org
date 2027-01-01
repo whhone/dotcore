@@ -1,14 +1,6 @@
 # -*- eval: (org-auto-tangle-mode); -*-
 #+TITLE: Public Nix Darwin Config
 
-* Notes
-
-** Keybinding
-
-- Fn + Ctrl + Left/Right/Up/Down :: move windows to the direction
-- Fn + Ctrl + F :: Fullscreen
-- Fn + Ctrl + C :: Center
-
 * Configuration
 
 #+begin_src nix :tangle ./configuration.nix :noweb yes
@@ -246,3 +238,10 @@ launchd.agents.emacs.config.EnvironmentVariables = {
   PATH = lib.mkDefault "${config.home.profileDirectory}/bin:/run/current-system/sw/bin:/nix/var/nix/profiles/default/bin:/usr/bin:/bin:/usr/sbin:/sbin";
 };
 #+end_src
+* Appendix
+
+** Useful Keybinding
+
+- Fn + Ctrl + Left/Right/Up/Down :: move windows to the direction
+- Fn + Ctrl + F :: Fullscreen
+- Fn + Ctrl + C :: Center
