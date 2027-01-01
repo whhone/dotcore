@@ -22,7 +22,7 @@ Analyze recent coding-agent conversations and interactions to pinpoint friction 
 ### 1. Determine Time Window
 
 - If the user specifies a time window (for example, "last 3 days", "since yesterday noon"), parse it into a timestamp/range supported by the local platform.
-- If the user asks for "since last audit" or omits the window, find the most recent prior `my-audit` run in conversation history:
+- If the user asks for "since last audit" or omits the window, find the most recent prior `my-audit` execution in conversation history (excluding sessions that only edited the skill itself):
   - When **explicitly** asked for "since last audit", use that timestamp.
   - When **unspecified**, use that timestamp if it is less than 2 weeks ago; otherwise default to the last 2 weeks.
 
@@ -40,7 +40,7 @@ Read recent conversation history within the time window (excluding the current a
 When logs expose token and tool-call metadata, identify the largest avoidable costs:
 
 1. **Token Volume & Context Size:** Total uncached input, cache-read input, and output tokens, plus peak/average context size across main and delegated sessions.
-2. **Cache Misses & Re-Ingestion:** Non-compaction turns where cache hits drop sharply while uncached input spikes. Group by preceding event (idle user resumption, background timer/wakeup, or slow tool call) on large contexts.
+2. **Cache Misses & Re-Ingestion:** Non-compaction turns where cache hits drop sharply while uncached input spikes. Group by preceding event (idle user resumption, mid-session rule/skill edits, background timer/wakeup, or slow tool call) on large contexts.
 3. **Context Bloat & Compactions:** Long threads running at high context, compaction frequency, and unrelated follow-ups that would benefit from compacting or starting a fresh session.
 4. **Delegation & Model Overhead:** Subagent/delegated calls defaulting to heavy models on narrow read/search/verify tasks, duplicating full system context unnecessarily, or running excessive turns.
 5. **Read & Output Bloat:** Full-file reads without line ranges on large files, unredirected verbose build/test logs, and large baseline instruction/skill catalogs.
