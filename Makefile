@@ -1,14 +1,15 @@
 EMACS ?= emacs
 BASH ?= bash
 TMUX_BIN ?= tmux
+TANGLE_POST_HOOK := (add-hook 'org-babel-post-tangle-hook (lambda () (delete-trailing-whitespace) (save-buffer)))
 
 .PHONY: tangle check
 
 tangle:
-	$(EMACS) --batch -l org --eval '(org-babel-tangle-file "emacs/emacs.org")'
-	$(EMACS) --batch -l org --eval '(org-babel-tangle-file "bash/bash.org")'
-	$(EMACS) --batch -l org --eval '(org-babel-tangle-file "tmux/tmux.org")'
-	$(EMACS) --batch -l org --eval '(org-babel-tangle-file "nix-darwin/nix.org")'
+	$(EMACS) --batch -l org --eval "$(TANGLE_POST_HOOK)" --eval '(org-babel-tangle-file "emacs/emacs.org")'
+	$(EMACS) --batch -l org --eval "$(TANGLE_POST_HOOK)" --eval '(org-babel-tangle-file "bash/bash.org")'
+	$(EMACS) --batch -l org --eval "$(TANGLE_POST_HOOK)" --eval '(org-babel-tangle-file "tmux/tmux.org")'
+	$(EMACS) --batch -l org --eval "$(TANGLE_POST_HOOK)" --eval '(org-babel-tangle-file "nix-darwin/nix.org")'
 
 check:
 	@set -eu; \
@@ -19,7 +20,7 @@ check:
 		sub="$$tmpdir/$$(dirname "$$src")"; \
 		mkdir -p "$$sub"; \
 		cp "$$src" "$$sub/$$(basename "$$src")"; \
-		$(EMACS) --batch -l org --eval "(org-babel-tangle-file \"$$sub/$$(basename "$$src")\")" >/dev/null; \
+		$(EMACS) --batch -l org --eval "$(TANGLE_POST_HOOK)" --eval "(org-babel-tangle-file \"$$sub/$$(basename "$$src")\")" >/dev/null; \
 		for out in "$$@"; do \
 			diff -u "$$out" "$$tmpdir/$$out" || { echo "Tangle drift detected in $$out (run 'make tangle')" >&2; exit 1; }; \
 		done; \

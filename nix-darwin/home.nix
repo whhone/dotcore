@@ -61,7 +61,7 @@
     client.enable = lib.mkDefault true;
     defaultEditor = lib.mkDefault true;
   };
-  
+
   launchd.agents.emacs.config.EnvironmentVariables = {
     PATH = lib.mkDefault "${config.home.profileDirectory}/bin:/run/current-system/sw/bin:/nix/var/nix/profiles/default/bin:/usr/bin:/bin:/usr/sbin:/sbin";
   };

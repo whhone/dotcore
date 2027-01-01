@@ -18,7 +18,7 @@ Shared coding-agent rules, skills, and helpers are stored as plain files under `
 
 ### Literate Sources & Tangling
 - Always edit the `.org` source file, never the tangled output directly.
-- After editing outside Emacs, re-tangle with `make tangle` (or `emacs --batch -l org --eval '(org-babel-tangle-file "<path/to/file.org>")'`).
+- After editing outside Emacs, re-tangle with `make tangle`.
 - Validate with `make check` (non-destructive tangle-drift check, `bash -n bash/bashrc`, `bash -n agents/agy/statusline.sh`, isolated `tmux` parse check, Emacs `check-parens`, and `nix-instantiate --parse` when Nix is available).
 
 ### Cross-Platform Compatibility (Guix / Debian / Rocky Linux / macOS)

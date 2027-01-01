@@ -60,7 +60,7 @@
     "32".enabled = false;   # Control + Up (Mission Control)
     "33".enabled = false;   # Control + Down (Application Windows / Expose)
     "190".enabled = false;  # Quick Note shortcut (Fn + Q)
-  
+
     # Select the next input source
     # Control + Space -> Option + Space (Avoid Emacs collision)
     "60".value = {
@@ -72,7 +72,7 @@
       type = "standard";
     };
     "61".enabled = false; # Select next source in Input menu (Control + Option + Space)
-  
+
     # Dictation shortcut (double-press Fn / Globe).
     # Explicitly clear `value` so macOS does not fall back to its built-in default.
     "164" = {
@@ -96,7 +96,7 @@
   };
   # enable touch ID for sudo authentication
   security.pam.services.sudo_local.touchIdAuth = lib.mkDefault true;
-  
+
   # required for tmux
   security.pam.services.sudo_local.reattach = lib.mkDefault true;
 }
