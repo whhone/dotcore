@@ -80,7 +80,7 @@ Your local `configuration.nix` sets machine identity and any host-specific servi
 }
 ```
 
-Your local `home.nix` sets user identity, private hosts, and extra packages:
+Your local `home.nix` sets user identity and extra host-specific packages or dotfiles:
 
 ```nix
 { pkgs, ... }:
@@ -90,11 +90,6 @@ Your local `home.nix` sets user identity, private hosts, and extra packages:
   home.homeDirectory = "/Users/<user>";
   home.stateVersion = "26.05";
 
-  programs.git.settings.user = {
-    name = "Your Name";
-    email = "you@example.com";
-  };
-
   # Extra packages merge automatically with dotcore's home.packages
   # home.packages = with pkgs; [ bazelisk ];
 }
@@ -102,7 +97,8 @@ Your local `home.nix` sets user identity, private hosts, and extra packages:
 
 ## Overriding Shared Defaults
 
-- Scalar options in `dotcore` use `lib.mkDefault`, so a plain assignment in your local `configuration.nix` or `home.nix` overrides them without `lib.mkForce`.
+- Scalar options in `dotcore` use `lib.mkDefault` (Nix module priority `1000`, versus `100` for plain assignments and `50` for `lib.mkForce`), so a plain assignment in your local `configuration.nix` or `home.nix` overrides them cleanly without `lib.mkForce`.
 - List options (`home.packages`, `environment.pathsToLink`) and line options (`system.activationScripts.postActivation.text`, `programs.bash.initExtra`) merge automatically across modules.
+- `environment.pathsToLink` includes `"/include"`, `"/lib"`, and `"/share/rime-data"` so per-user profiles under `/etc/profiles/per-user/<user>` expose headers, libraries, and Rime data directly (preventing `emacs-rime` from relying on a brittle `lib/librime.dylib` -> `../share/rime-data` symlink fallback).
 - If you use `url = "path:/Users/<user>/.core"`, Nix records its `narHash` in `flake.lock`; after editing `~/.core`, run `nix flake update dotcore` (or pass `--override-input dotcore "path:$HOME/.core"` to `darwin-rebuild`).
 - If you use `url = "github:whhone/dotcore"`, you can still test uncommitted local edits with `--override-input dotcore "path:$HOME/.core"`.
