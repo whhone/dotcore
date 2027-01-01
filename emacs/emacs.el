@@ -1569,8 +1569,10 @@ Return nil if tmux is unable to locate the environment variable."
 ;; Therefore, we first attempt an epg signature to unlock the key from within emacs.
 ;; Then, gpg-agent will let magit sign the commit from the git binary :)
 (define-advice magit-run-git-with-editor (:before (&rest _args) gpg-unlock)
-  "Unlock the GPG key before running git if `commit.gpgsign' is true."
-  (when (equal (shell-command-to-string "git config commit.gpgsign") "true\n")
+  "Unlock the GPG key before running git if OpenPGP commit signing is enabled."
+  (when (and (equal (shell-command-to-string "git config commit.gpgsign") "true\n")
+             (member (string-trim (shell-command-to-string "git config gpg.format"))
+                     '("" "openpgp")))
     (my/gpg-unlock)))
 
 ;; do not ask. just use `epa-file-encrypt-to'.
