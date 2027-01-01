@@ -2,7 +2,7 @@
 
 Reusable literate Emacs configuration (requires Emacs 30+).
 
-See [emacs.org](emacs.org) for the full configuration and source of truth.
+See [emacs.org](emacs.org) for the full configuration and source of truth. Bundled local packages live under `user-lisp/` (such as [magit-diff-wrap](user-lisp/magit-diff-wrap/README.md)) and are loaded automatically by `emacs.el`.
 
 ## Usage
 

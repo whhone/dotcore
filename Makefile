@@ -33,6 +33,9 @@ check:
 	$(BASH) -n agents/agy/statusline.sh; \
 	$(TMUX_BIN) -S "$$tmpdir/tmux.sock" -f tmux/tmux.conf start-server \; kill-server; \
 	$(EMACS) --batch --eval '(with-temp-buffer (insert-file-contents "emacs/emacs.el") (emacs-lisp-mode) (check-parens))'; \
+	$(EMACS) --batch --eval '(with-temp-buffer (insert-file-contents "emacs/user-lisp/magit-diff-wrap/magit-diff-wrap.el") (emacs-lisp-mode) (check-parens))'; \
+	$(EMACS) --batch --eval '(with-temp-buffer (insert-file-contents "emacs/user-lisp/magit-diff-wrap/test/magit-diff-wrap-test.el") (emacs-lisp-mode) (check-parens))'; \
+	$(MAKE) -C emacs/user-lisp/magit-diff-wrap lint; \
 	if command -v nix-instantiate >/dev/null 2>&1; then \
 		nix-instantiate --parse nix-darwin/configuration.nix >/dev/null; \
 		nix-instantiate --parse nix-darwin/home.nix >/dev/null; \

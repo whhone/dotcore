@@ -1597,10 +1597,11 @@ Return nil if tmux is unable to locate the environment variable."
       (magit-diff-visit-worktree-file))
     (my/org-reveal)))
 
-;; TODO: move magit-diff-wrap into this .core repo.
 (use-package magit-diff-wrap
-  :when (file-exists-p (expand-file-name "user-lisp/magit-diff-wrap" user-emacs-directory))
-  :load-path "user-lisp/magit-diff-wrap"
+  :when my/core-emacs-dir
+  :load-path (lambda ()
+               (when my/core-emacs-dir
+                 (list (expand-file-name "user-lisp/magit-diff-wrap" my/core-emacs-dir))))
   :hook (magit-status-mode-hook . magit-diff-wrap-mode))
 
 ;; this binds `magit-project-status' to `project-prefix-map' when
