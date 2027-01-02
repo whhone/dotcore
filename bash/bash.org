@@ -227,6 +227,14 @@ _prompt_command_add '_disable_mouse_mode'
 # PROMPT_COMMAND+=('cd .')
 #+end_src
 
+* GPG
+
+#+begin_src bash
+# Guard with `-t 0` (stdin is a TTY) in addition to `$- == *i*` because
+# `bash -i` over a pipe (e.g. Emacs `exec-path-from-shell`) has no terminal.
+[[ -t 0 ]] && export GPG_TTY=$(tty)
+#+end_src
+
 * Android
 
 Manually install the Android SDK to =~/.opt/android-sdk=:
