@@ -65,6 +65,7 @@
   :init (gcmh-mode 1))
 
 (use-package exec-path-from-shell
+  :if (memq window-system '(mac ns))
   :demand t
   :config
   (exec-path-from-shell-initialize))
@@ -1085,9 +1086,10 @@ targets."
         (apply orig-fun args)
       ;; only enable clipetty-mode when there is a selected region.
       ;; (when (use-region-p) (clipetty-mode))
-      (clipetty-mode)
-      (apply orig-fun args)
-      (clipetty-mode 0)))
+      (clipetty-mode 1)
+      (unwind-protect
+          (apply orig-fun args)
+        (clipetty-mode 0))))
 
   ;; Enable clipetty for kill-ring-save (M-w) & kill-region (C-w).
   ;;
@@ -1749,7 +1751,7 @@ Return nil if tmux is unable to locate the environment variable."
   ;; - On Arch: pacman -S pyright
   ;; - Or uv/pip: uv pip install pyright
   ;; create pyrightconfig.json with `{"venvPath": ".", "venv": ".venv"}`
-  :hook ((python-mode-hook go-mode-hook nix-mode-hook) . eglot-ensure)
+  :hook ((python-mode-hook go-mode-hook nix-mode-hook rust-mode-hook rust-ts-mode-hook) . eglot-ensure)
   :bind
   (:map eglot-mode-map
         ("M-l r" . eglot-rename)
@@ -1854,10 +1856,7 @@ Return nil if tmux is unable to locate the environment variable."
   (keymap-unset uv-mode-map "C-c C-s") ; uv-mode-set. It breaks org-schedule
   (keymap-unset uv-mode-map "C-c C-u"))
 
-(use-package rustic
-  :config
-  (setopt rustic-lsp-client 'eglot)
-  (setopt rustic-format-on-save nil))
+(use-package rust-mode)
 
 (use-package ssh-config-mode)
 

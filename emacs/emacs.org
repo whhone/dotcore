@@ -139,6 +139,7 @@ To reduce the startup time of Emacs, you can increase the garbage collection thr
 
 #+begin_src emacs-lisp
 (use-package exec-path-from-shell
+  :if (memq window-system '(mac ns))
   :demand t
   :config
   (exec-path-from-shell-initialize))
@@ -1616,9 +1617,10 @@ I avoid =global-clipetty-mode= because it sends too many kills to the system cli
         (apply orig-fun args)
       ;; only enable clipetty-mode when there is a selected region.
       ;; (when (use-region-p) (clipetty-mode))
-      (clipetty-mode)
-      (apply orig-fun args)
-      (clipetty-mode 0)))
+      (clipetty-mode 1)
+      (unwind-protect
+          (apply orig-fun args)
+        (clipetty-mode 0))))
 
   ;; Enable clipetty for kill-ring-save (M-w) & kill-region (C-w).
   ;;
@@ -2718,7 +2720,7 @@ I particularly love the handy =projectile= function =projectile-find-file-in-kno
   ;; - On Arch: pacman -S pyright
   ;; - Or uv/pip: uv pip install pyright
   ;; create pyrightconfig.json with `{"venvPath": ".", "venv": ".venv"}`
-  :hook ((python-mode-hook go-mode-hook nix-mode-hook) . eglot-ensure)
+  :hook ((python-mode-hook go-mode-hook nix-mode-hook rust-mode-hook rust-ts-mode-hook) . eglot-ensure)
   :bind
   (:map eglot-mode-map
         ("M-l r" . eglot-rename)
@@ -2908,10 +2910,7 @@ Use =uv-mode= to activate the uv's venv. The alternative is =uv run emacs= but t
 ** Rust Mode
 
 #+begin_src emacs-lisp
-(use-package rustic
-  :config
-  (setopt rustic-lsp-client 'eglot)
-  (setopt rustic-format-on-save nil))
+(use-package rust-mode)
 #+end_src
 
 ** SSH Config Mode
